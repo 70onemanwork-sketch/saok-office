@@ -10,13 +10,13 @@ description: "사옥 설치 — 사용자가 「사옥 설치해」「사옥 설
 이미 된 단계는 「됐는지 확인」으로 건너뛴다. 보고는 한글, 쉬운 말.
 
 설정값(관리자가 채워 줌):
-- 저장소: `<저장소주소>`  (예: github.com/70onemanwork-sketch/saok)
+- 저장소: `github.com/70onemanwork-sketch/saok`  (예: github.com/70onemanwork-sketch/saok)
 - 설치 폴더: `%LOCALAPPDATA%\사옥`
 - 사옥 주소: `http://127.0.0.1:8770/`
 
 ## 1. 사옥 내려받기 (브라우저 → PowerShell)
 - 됐는지 확인: `%LOCALAPPDATA%\사옥\사옥.exe` 가 있으면 2로.
-- 브라우저로 `<저장소주소>` 를 연다(사용자가 로그인돼 있어 비공개도 열림). **Code ▾ → Download ZIP** 를 눌러 받는다.
+- 브라우저로 `github.com/70onemanwork-sketch/saok` 를 연다(사용자가 로그인돼 있어 비공개도 열림). **Code ▾ → Download ZIP** 를 눌러 받는다.
 - 받은 zip 을 PowerShell 로 설치 폴더에 푼다:
   `$z = (Get-ChildItem "$env:USERPROFILE\Downloads\*.zip" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName`
   `Expand-Archive $z "$env:LOCALAPPDATA\사옥" -Force`
