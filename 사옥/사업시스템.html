@@ -1,0 +1,529 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{padding:0}body{margin:0;font-size:14px}img{max-width:100%}</style></head><body>
+<title>사업시스템 만들기</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;800&display=swap">
+<style>
+/* 레이아웃: 맨 위 '회장' 한 칸 → 그 아래 3부(만들기·팔기·운영) 세 줄기 → 팀 → 세부팀 → 채팅방. 정부 조직도처럼 위에서 아래로 */
+:root{
+  --bg:#f3f1ec; --panel:#fffdf8; --ink:#1f1d1a; --sub:#6d675d; --line:#ddd6c9; --soft:#ebe6dc;
+  --make:#1d6b52; --make-bg:#e3f2ea; --sell:#b4441f; --sell-bg:#fbe9e1; --run:#3d3a8c; --run-bg:#ebeafb;
+  --aff:#8a5a00; --aff-bg:#fbf0d9; --focus:#2f6fd6;
+  --sub-c:#1f5fa8; --sub-bg:#eef4fb; --sub-line:#c7d9ef;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-disp:"Noto Serif KR","Nanum Myeongjo",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171614; --panel:#201e1b; --ink:#f0ece4; --sub:#a9a294; --line:#3a362f; --soft:#2a2723;
+  --make:#6fd1a8; --make-bg:#1c3229; --sell:#f19a76; --sell-bg:#3a2219; --run:#aaa6f5; --run-bg:#26244a;
+  --aff:#f0c46b; --aff-bg:#3a2e14; --focus:#7fa8f0; --sub-c:#7fb0f0; --sub-bg:#1b2533; --sub-line:#2c3e57; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171614; --panel:#201e1b; --ink:#f0ece4; --sub:#a9a294; --line:#3a362f; --soft:#2a2723;
+  --make:#6fd1a8; --make-bg:#1c3229; --sell:#f19a76; --sell-bg:#3a2219; --run:#aaa6f5; --run-bg:#26244a;
+  --aff:#f0c46b; --aff-bg:#3a2e14; --focus:#7fa8f0; --sub-c:#7fb0f0; --sub-bg:#1b2533; --sub-line:#2c3e57; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.lnk{font-size:13px;color:var(--sub);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 11px;background:var(--panel)}
+.ctl{display:inline-flex;align-items:center;gap:0;white-space:nowrap}
+.x.mv{font-size:11px;color:var(--sub);padding:3px 5px}
+.x.mv:hover{color:var(--ink)}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand{font-family:var(--f-disp);font-weight:800;font-size:18px;margin-right:6px;white-space:nowrap}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:999px;padding:3px}
+.tabs a{text-decoration:none;color:var(--sub);padding:5px 14px;border-radius:999px;font-weight:600;font-size:13.5px}
+.tabs a.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sp{flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 11px;font-size:13px}
+button:hover{border-color:var(--sub)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
+button.ghost{border-color:transparent;background:transparent;color:var(--sub)}
+button.x{border:0;background:transparent;color:var(--sub);padding:2px 6px;font-size:15px;line-height:1}
+#note{font-size:12px;color:var(--sub);min-height:16px}
+.hero{padding:22px 0 8px;display:grid;gap:6px}
+.hero input.name{font-family:var(--f-disp);font-weight:800;font-size:clamp(24px,4vw,34px);border:0;background:transparent;color:var(--ink);padding:0;width:100%}
+.hero input.vision{border:0;background:transparent;color:var(--sub);font-size:15px;padding:0;width:100%}
+.hero input:hover{background:var(--soft)}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.sum div{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 12px;font-size:12.5px;color:var(--sub)}
+.sum b{font-size:17px;color:var(--ink);margin-left:4px;font-variant-numeric:tabular-nums}
+h2{font-family:var(--f-disp);font-size:19px;margin:26px 0 8px;text-wrap:balance}
+.hint{font-size:12.5px;color:var(--sub);margin:-4px 0 10px}
+/* 계열사 */
+.affs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.aff{background:var(--panel);border:1px solid var(--line);border-left:0;border-radius:12px;padding:10px 12px;display:grid;gap:6px;position:relative;overflow:hidden}
+.aff::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--aff)}
+.aff .row{display:flex;gap:6px;align-items:center}
+.aff label{font-size:11.5px;color:var(--sub);width:56px;flex:none}
+input.f,textarea.f{font:inherit;font-size:13.5px;width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:5px 8px}
+.aff .t{font-weight:700}
+.addcard{border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;min-height:120px;color:var(--sub);background:transparent}
+/* 구조도 */
+.chair{display:flex;justify-content:center;margin:6px 0 0}
+.chair div{background:var(--ink);color:var(--panel);border-radius:12px;padding:10px 22px;text-align:center}
+.chair b{font-family:var(--f-disp);font-size:17px;display:block}
+.chair span{font-size:12px;opacity:.75}
+.stem{width:2px;height:16px;background:var(--line);margin:0 auto}
+.depts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;border-top:2px solid var(--line);padding-top:14px}
+.dept{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.dept>header{padding:10px 12px;display:flex;align-items:baseline;gap:8px}
+.dept>header b{font-family:var(--f-disp);font-size:17px}
+.dept>header small{font-size:12px;color:var(--sub)}
+.dept.make>header{background:var(--make-bg);color:var(--make)}.dept.sell>header{background:var(--sell-bg);color:var(--sell)}.dept.run>header{background:var(--run-bg);color:var(--run)}
+/* 구조도도 고치기와 같은 색 규칙: 부(부 색 머리) › 팀(부 색 띠) › 세부팀(파란 카드) › 업무지시(흰 칸) */
+.dept.make{--dc:var(--make);--dbg:var(--make-bg)}.dept.sell{--dc:var(--sell);--dbg:var(--sell-bg)}.dept.run{--dc:var(--run);--dbg:var(--run-bg)}
+.dept>header .lv{background:var(--ink);color:var(--panel)}
+.team{border-top:1px solid var(--line);padding:10px 12px 12px;display:grid;gap:8px}
+.team>.th{border-left:5px solid var(--dc);background:var(--dbg);border-radius:9px;padding:7px 10px}
+.team h3{margin:0;font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+.team h3 .lv{background:var(--dc);color:var(--panel)}
+.team .d{font-size:12px;color:var(--sub);margin:3px 0 0}
+.team .d b{color:var(--dc);font-weight:700;margin-right:4px}
+.sub{margin-left:12px;border:1px solid var(--sub-line);background:var(--sub-bg);border-radius:9px;padding:7px 9px}
+.sub .n{font-weight:700;font-size:13.5px;color:var(--sub-c);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sub .n .lv{background:var(--sub-c);color:#fff}
+.sub .sd{font-size:11.5px;color:var(--sub);margin-top:1px}
+.tag{font-size:11px;border-radius:999px;padding:1px 7px;background:var(--aff-bg);color:var(--aff);font-weight:600}
+.rooms{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
+.room{font-size:12px;border:1px solid var(--line);border-radius:7px;padding:3px 8px;background:var(--panel);max-width:100%;overflow-wrap:anywhere}
+.room b{font-weight:600}
+.room i{font-style:normal;color:var(--sub)}
+/* 고치기 */
+.edept{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
+.edept>header{padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.edept.make>header{background:var(--make-bg)}.edept.sell>header{background:var(--sell-bg)}.edept.run>header{background:var(--run-bg)}
+.edept>header input{font-family:var(--f-disp);font-weight:800;font-size:16px;max-width:200px}
+/* 고치기: 단계마다 색 · 이름표가 다름 — 부(부 색 띠) › 팀(부 색 진한 줄) › 세부팀(파랑 카드) › 업무지시(흰 줄) */
+.lv{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap;letter-spacing:.02em}
+.edept>header .lv{background:var(--ink);color:var(--panel)}
+.eteam{border-top:1px solid var(--line);padding:10px 12px 12px;display:grid;gap:10px}
+.eteam>.head{display:grid;grid-template-columns:auto minmax(0,180px) minmax(0,1fr) auto;gap:6px;align-items:center;padding:8px 10px;border-radius:10px;border-left:5px solid var(--dc);background:var(--dbg)}
+.eteam>.head .lv{background:var(--dc);color:var(--panel)}
+.eteam>.head input[data-k="name"]{font-weight:800;font-size:15px}
+.edept.make{--dc:var(--make);--dbg:var(--make-bg)}.edept.sell{--dc:var(--sell);--dbg:var(--sell-bg)}.edept.run{--dc:var(--run);--dbg:var(--run-bg)}
+.esub{border:1px solid var(--sub-line);border-radius:10px;padding:8px;display:grid;gap:6px;background:var(--sub-bg);margin-left:14px}
+.esub>.head{display:grid;grid-template-columns:auto minmax(0,160px) minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.esub>.head .lv{background:var(--sub-c);color:#fff}
+.esub>.head input[data-k="name"]{font-weight:700;color:var(--sub-c)}
+.eroom input.f,.eroom textarea.f{background:var(--panel)}
+textarea.dsc{resize:vertical;line-height:1.45;field-sizing:content;min-height:32px;max-height:12em;overflow:auto}
+.ehead .lv{background:var(--soft);color:var(--ink);justify-self:start}
+.fl{font-size:11px;color:var(--sub);font-weight:600}
+.chk{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--aff);white-space:nowrap;font-weight:600}
+.eroom{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) minmax(0,140px) auto;gap:6px;align-items:center}
+.ehead{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) minmax(0,140px) 92px;align-items:center;gap:6px;font-size:11.5px;color:var(--sub);font-weight:600;padding:0 2px}
+.room .ds{display:block;color:var(--sub);font-size:11px}
+/* 자동화 세팅 */
+.achk{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--run);background:var(--run-bg);border-radius:7px;padding:3px 8px;cursor:pointer;margin-right:6px}
+.ast{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px}
+.ast.wait{background:var(--aff-bg);color:var(--aff)}.ast.done{background:var(--make-bg);color:var(--make)}.ast.local{background:var(--soft);color:var(--sub)}
+.room .ab{font-size:10.5px;font-weight:700;color:var(--run);margin-left:4px}
+.autop{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--run);border-radius:12px;padding:10px 12px;margin:14px 0 0;display:grid;gap:6px}
+.autop .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.autop ul{margin:0;padding-left:18px;font-size:12.5px;display:grid;gap:2px}
+.autop .hint{margin:0}
+.ch{font-size:11.5px;color:var(--sub);overflow-wrap:anywhere}
+/* 세부팀 배열: 한 줄에 1 · 2 · 3개 (읽는 순서 = ▲▼ 순서) */
+.esubs,.csubs{display:grid;gap:10px}
+.srow{display:grid;grid-template-columns:repeat(var(--sc,1),minmax(0,1fr));gap:inherit;align-items:start}
+.lvw{display:inline-flex;align-items:center;gap:3px}
+.grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:16px;line-height:1;color:var(--sub-c);padding:3px 4px;border-radius:5px}
+.grip:hover{background:var(--panel)}
+.esub.dragging{opacity:.35}
+.esub.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;box-shadow:0 10px 28px rgba(0,0,0,.2);margin:0;max-height:220px;overflow:hidden}
+.esub.dz-l{box-shadow:inset 5px 0 0 var(--run)}.esub.dz-r{box-shadow:inset -5px 0 0 var(--run)}.esub.dz-t{box-shadow:inset 0 5px 0 var(--run)}.esub.dz-b{box-shadow:inset 0 -5px 0 var(--run)}
+.csubs{gap:8px}
+.srow.mc .esub,.csubs .sub{margin-left:0}
+.esubs:not(.mc){margin-left:0}
+.srow.mc .esub>.head{grid-template-columns:auto minmax(0,1fr) auto}
+.srow.mc .esub>.head input[data-k="desc"],.srow.mc .esub>.head .chk{grid-column:1/-1;order:3}
+.srow.mc .eroom{grid-template-columns:minmax(0,1fr) minmax(0,90px) auto}
+.srow.mc .eroom [data-k="desc"]{grid-column:1/-1;order:3}
+.srow.mc .ehead{display:none}
+.cols{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-right:6px;vertical-align:middle}
+.cols .cb{border:0;border-radius:0;background:var(--panel);color:var(--sub);font-size:11.5px;font-weight:700;padding:3px 7px;min-height:0;cursor:pointer}
+.cols .cb+.cb{border-left:1px solid var(--line)}
+.cols .cb.on{background:var(--dc,var(--ink));color:var(--panel)}
+@media (max-width:900px){ .srow[style*="--sc:3"]{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:640px){
+  .srow{grid-template-columns:1fr}
+  .eteam>.head,.esub>.head{grid-template-columns:auto minmax(0,1fr) auto}
+  .eteam>.head input[data-k="desc"],.esub>.head input[data-k="desc"],.esub>.head .chk{grid-column:1/-1;order:3}
+  .esub{margin-left:6px}
+  .eroom{grid-template-columns:1fr auto}.eroom>:nth-child(2){grid-column:1/-1;order:3}.ehead{display:none}
+}
+.dlg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg>div{background:var(--panel);border-radius:14px;padding:16px;max-width:420px;width:100%;display:grid;gap:10px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;max-height:50vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+[hidden]{display:none!important}
+/* 구분 강화: 세부팀 = 왼쪽 파란 띠 + 머리줄 색 · 업무지시 = 흰 카드 하나씩 */
+.esubs{gap:16px}
+.esub{gap:8px;border:1px solid var(--sub-line);border-left:6px solid var(--sub-c);box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.esub>.head{background:color-mix(in srgb,var(--sub-c) 15%,var(--panel));margin:-8px -8px 2px;padding:8px;border-radius:4px 9px 0 0;border-bottom:1px solid var(--sub-line)}
+.esub>.head input[data-k="name"]{font-size:15px;font-weight:800}
+.eroom{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 8px;box-shadow:0 1px 1px rgba(0,0,0,.03)}
+.ehead{padding:0 10px}
+/* 원래 방으로 */
+.orig{font-size:11.5px;color:var(--aff);margin-right:6px}.orig b{font-weight:800}
+.rb{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:7px;margin-right:6px;color:var(--aff);background:var(--aff-bg);border:1px solid transparent}
+/* 팀 탭 */
+.ttabs{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:2px 0 1px}
+.ttabs button{white-space:nowrap;border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700;color:var(--sub);background:var(--soft);border:1px solid transparent;flex:none}
+.ttabs button.make{color:var(--make);background:var(--make-bg)}.ttabs button.sell{color:var(--sell);background:var(--sell-bg)}.ttabs button.run{color:var(--run);background:var(--run-bg)}
+.ttabs button.on{background:var(--ink);color:var(--panel)}
+.ttabs button.make.on{background:var(--make);color:var(--panel)}.ttabs button.sell.on{background:var(--sell);color:var(--panel)}.ttabs button.run.on{background:var(--run);color:var(--panel)}
+.depts.one{grid-template-columns:1fr}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <span class="brand">사업시스템 만들기</span>
+    <nav class="tabs" aria-label="보기"><a href="#chart" id="t-chart">구조도</a><a href="#edit" id="t-edit">고치기</a></nav>
+    <span class="sp"></span>
+    <span id="note"></span>
+    <button id="b-undo" type="button" title="방금 한 것 되돌리기">되돌리기</button>
+    <button id="b-new" type="button">새로 시작</button>
+    <button id="b-copy" type="button">글로 복사</button>
+    <button id="b-save" type="button">파일로 저장</button>
+    <a href="설정.html" class="lnk">화면 꾸미기</a><a href="/" class="lnk">사옥으로</a>
+    <button id="b-apply" class="pri" type="button" title="새 업무(슬랙방 없음)는 담당 PC가 자동 세팅, 기존 방은 바뀐 업무명 · 업무설명만 슬랙 · Aside에 반영">사옥에 적용</button>
+    <label><input id="f-open" type="file" accept=".json,application/json" hidden><span role="button" tabindex="0" id="b-open" style="display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer;background:var(--panel)">파일 열기</span></label>
+    <nav class="ttabs" id="ttabs" aria-label="팀 탭"></nav>
+  </div>
+
+  <section class="hero">
+    <input class="name" id="g-name" aria-label="그룹(회사) 이름">
+    <input class="vision" id="g-vision" aria-label="한 줄 비전" placeholder="한 줄 비전 (예: 세계적인 리더를 세우는 그룹)">
+  </section>
+  <div class="sum" id="sum"></div>
+
+  <h2>계열사</h2>
+  <p class="hint">계열사 하나에 카페 하나 · 홈페이지 하나가 붙어요. 계열사가 2개면 카페도 2개, 홈페이지도 2개예요. '계열사마다'로 표시한 일은 계열사 수만큼 업무지시가 생겨요.</p>
+  <div class="affs" id="affs"></div>
+
+  <div id="v-chart">
+    <h2>내각 구조도</h2>
+    <p class="hint">회장 아래 3부(만들기 · 팔기 · 운영), 부 아래 팀, 팀 아래 세부팀, 세부팀마다 업무지시(업무명 · 업무설명 · 담당)예요. 고치려면 위의 '고치기'를 누르세요.</p>
+    <div id="chart"></div>
+  </div>
+  <div id="v-edit" hidden>
+    <h2>고치기</h2>
+    <p class="hint">이름을 바로 고치면 저절로 저장돼요(이 기기). 다른 기기로 옮기려면 '파일로 저장' → 그 기기에서 '파일 열기'.</p>
+    <div id="edit"></div>
+  </div>
+</div>
+<div class="dlg" id="dlg" hidden><div id="dlgBox"></div></div>
+<script type="application/json" id="ex-data">{"name": "그룹", "vision": "", "affiliates": [{"id": "a1", "name": "1계열사", "cafe": "", "home": ""}], "depts": [{"id": "d1", "kind": "make", "name": "만들기 부", "teams": [{"id": "t1", "tid": "item", "name": "아이템팀", "desc": "", "subs": [{"id": "s0855e6", "name": "아이템", "desc": "", "perAff": false, "rooms": [{"id": "rdcfb28", "name": "아이템", "desc": "", "owner": "집"}]}]}, {"id": "t2", "tid": "product", "name": "제품팀", "desc": "", "subs": [{"id": "sbe7003", "name": "제품", "desc": "", "perAff": false, "rooms": [{"id": "rf40a32", "name": "제품", "desc": "", "owner": "집"}]}]}]}, {"id": "d2", "kind": "sell", "name": "팔기 부", "teams": [{"id": "t3", "tid": "store", "name": "매장팀", "desc": "", "subs": [{"id": "sea2847", "name": "매장", "desc": "", "perAff": false, "rooms": [{"id": "r636b61", "name": "매장", "desc": "", "owner": "집"}]}]}, {"id": "t4", "tid": "marketing", "name": "마케팅팀", "desc": "", "subs": [{"id": "scc4844", "name": "마케팅", "desc": "", "perAff": false, "rooms": [{"id": "rc2ceb1", "name": "마케팅", "desc": "", "owner": "집"}]}]}, {"id": "t5", "tid": "sales", "name": "세일즈팀", "desc": "", "subs": [{"id": "s6ab9a8", "name": "카카오톡", "desc": "", "perAff": false, "rooms": [{"id": "r6ceced", "name": "카톡", "desc": "", "owner": "집"}]}, {"id": "sdb06dd", "name": "카카오채널", "desc": "", "perAff": false, "rooms": [{"id": "r0fddcc", "name": "카톡채널", "desc": "", "owner": "집"}]}]}]}, {"id": "d3", "kind": "run", "name": "운영 부", "teams": [{"id": "t6", "tid": "ops", "name": "운영팀", "desc": "", "subs": [{"id": "se3d07b", "name": "운영", "desc": "", "perAff": false, "rooms": [{"id": "rbd8e99", "name": "운영", "desc": "", "owner": "집"}]}]}]}]}</script>
+
+<script>
+// ---------- 기본 틀: '사업 운영 팀 만들기' 원리 (1. 만들기 2. 팔기 + 운영) ----------
+let SEQ = 1; const uid = () => 'i' + (Date.now().toString(36)) + (SEQ++);
+const room = (name, owner='집', desc='') => ({id:uid(), name, desc, owner});   // 업무지시: 업무명 · 업무설명 · 담당
+const sub = (name, desc='', perAff=false, rooms) => ({id:uid(), name, desc, perAff, rooms: rooms || [room(name)]});
+function baseTemplate(){
+  return {name:'우리 그룹', vision:'', affiliates:[{id:uid(), name:'1계열사', cafe:'', home:''}], depts:[
+    {id:uid(), kind:'make', name:'만들기 부', teams:[
+      {id:uid(), name:'아이템팀', desc:'기획 · 방향 · 대상고객 · 전체흐름, 계열사 정하고 계열사 기획', subs:[
+        sub('방향','우리가 세우는 사람'), sub('현재진행','지금 진행하는 계열사 사업', true), sub('미래믿음','앞으로 진행할 사업')]},
+      {id:uid(), name:'제품팀', desc:'계열사별 제품 실제 제작', subs:[
+        sub('책','초고 · 윤문 · 디자인 · 인쇄 · 유통 · 출간'), sub('영상','기초 · 실전 · 리더 클래스'), sub('특강','대면특강', true), sub('코칭','대면코칭 · 줌코칭'), sub('프로그램')]}]},
+    {id:uid(), kind:'sell', name:'팔기 부', teams:[
+      {id:uid(), name:'매장팀', desc:'카페 · 홈페이지 · 세일즈페이지', subs:[
+        sub('카페 운영','알림 · 시작 · 진행 · 후기 · 결과 게시판', true), sub('홈페이지','', true), sub('세일즈페이지','상세설명 · 상품평 · 상품문의', true)]},
+      {id:uid(), name:'마케팅팀', desc:'광고(돈) · 콘텐츠 마케팅(무료)', subs:[
+        sub('광고','대상 · 내용 · 이미지 · 노출 · 비용', true), sub('콘텐츠 마케팅','글 → 그림 → 영상(롱폼·숏폼)')]},
+      {id:uid(), name:'세일즈팀', desc:'카카오톡 세일즈 · 대면세일즈', subs:[
+        sub('카카오톡','발송 · 답장', true), sub('카카오채널','신규고객 · 기존고객', true), sub('대면세일즈','일대일 특강 → 코칭 · 프로그램')]}]},
+    {id:uid(), kind:'run', name:'운영 부', teams:[
+      {id:uid(), name:'운영팀', desc:'결과보고 · 운영체크 · 진행관리', subs:[
+        sub('결과보고','오늘의 사업 · 일·주·월·연 현황'), sub('운영체크','각 팀 운영 체크 · 문제 → 원인 → 해결'), sub('진행관리','아직 세팅 안 된 것 체크하고 진행')]}]}
+  ]};
+}
+function exampleTemplate(){   // 예시: 열정그룹 — 지금 실제로 운영 중인 슬랙 채팅방 그대로 (계열사 4개)
+  try{ const s = JSON.parse(document.getElementById('ex-data').textContent); if(s && s.depts) return s; }catch(_){}
+  const s = baseTemplate(); s.name = '그룹'; return s;
+}
+
+// ---------- 상태 · 저장(이 기기) · 되돌리기 ----------
+const KEY = 'naegak.v4';
+let S = null, HIST = [];
+function load(){ return fetch('/api/business-system?ts='+Date.now()).then(r=>r.json()).then(j=>{ S = (j && j.ok && j.data && j.data.depts) ? j.data : exampleTemplate(); }).catch(()=>{ S = exampleTemplate(); }); }
+let SAVE_T = null;   // 사옥 서버에 저장 (집·사무실 사옥 어디서 열어도 같은 설계)
+function persist(){ clearTimeout(SAVE_T); SAVE_T = setTimeout(saveNow, 700); }
+let RENAMES = [], DESCS = [];   // 기존 방에서 업무명 · 업무설명이 바뀐 것 (슬랙 · Aside까지 바꾸는 건 [사옥에 적용] 때)
+function applyLabel(){ const b = document.getElementById('b-apply'); if(!b) return; const p = [RENAMES.length?`이름 ${RENAMES.length}`:'', DESCS.length?`설명 ${DESCS.length}`:''].filter(Boolean).join(' · '); b.textContent = p ? `사옥에 적용 (${p})` : '사옥에 적용'; }
+async function saveNow(){ try{ const j = await (await fetch('/api/business-system',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:S})})).json(); if(!j.ok) throw new Error(j.error);
+    const k = await (await fetch('/api/business-system?ts='+Date.now())).json(); RENAMES = (k.data && k.data._renames) || []; DESCS = (k.data && k.data._descs) || []; applyLabel(); markRenames(); pullMerge(k.data);
+    note('사옥에 저장됨 · 팀 화면 반영'); }catch(e){ note('저장 못 함: '+e.message); } }
+// '기존 지침 그대로 써줘' → 서버가 그 방 Aside에게 받아 온 지침을 화면 업무설명에 채움
+const PULL_RE = /기존\s*지침.*(그대로|불러|가져|옮겨|써|넣어)/;
+function pullMerge(sd){ if(!sd || !sd.depts) return; const map = {};
+  sd.depts.forEach(d=>d.teams.forEach(t=>t.subs.forEach(sb=>sb.rooms.forEach(r=>{ if(r.id) map[r.id] = r; }))));
+  let ch = false, pend = false;
+  S.depts.forEach(d=>d.teams.forEach(t=>t.subs.forEach(sb=>sb.rooms.forEach(r=>{ const x = map[r.id]; if(!x) return; const st = x.autoStatus||'';
+    if(!/지침/.test(st) || !/불러|없음/.test(st)) return;
+    if(r.autoStatus !== st){ r.autoStatus = st; ch = true; }
+    if(/불러오는 중/.test(st)) pend = true;
+    else if(x.desc !== r.desc && PULL_RE.test(r.desc||'')){ r.desc = x.desc; delete r.orig; ch = true; } }))));
+  if(ch && !(document.activeElement && document.activeElement.matches('input.f,textarea.f'))) render();
+  clearTimeout(pullMerge.t); if(pend) pullMerge.t = setTimeout(async()=>{ try{ pullMerge((await (await fetch('/api/business-system?ts='+Date.now())).json()).data); }catch(_){} }, 5000); }
+function markRenames(){ document.querySelectorAll('.rnw').forEach(x=>x.remove());
+  const put = (id, txt)=>{ const el = [...document.querySelectorAll('[data-room][data-k="name"]')].find(i=>{ const [a,b,c,d] = i.dataset.room.split('.').map(Number); return S.depts[a].teams[b].subs[c].rooms[d].id===id; }); if(el){ const s = document.createElement('span'); s.className = 'ast wait rnw'; s.textContent = txt; el.closest('.eroom').querySelector('.ch').prepend(s); } };
+  RENAMES.forEach(x=>put(x.id, '이름 바뀜 → 적용 대기')); DESCS.forEach(x=>put(x.id, '설명 바뀜 → 적용 대기')); }
+function change(fn){ HIST.push(JSON.stringify(S)); if(HIST.length > 40) HIST.shift(); fn(); persist(); render(); }
+// 순서 바꾸기 ▲▼ (팀 · 세부팀 · 업무지시)
+const mv = (k, p) => `<button class="x mv" type="button" data-mv="${k}|${p}|-1" title="위로" aria-label="위로 옮기기">▲</button><button class="x mv" type="button" data-mv="${k}|${p}|1" title="아래로" aria-label="아래로 옮기기">▼</button>`;
+// 담당은 고르기: 집 · 사무실 · 그룹자동화 · 통합 (예전 글자 값도 이 넷 중 하나로 맞춤)
+const OWNERS = ['집','사무실','그룹자동화','통합'];
+function normOwner(v){ v = String(v||''); if(/통합/.test(v)) return '통합'; if(/사무실|리더/.test(v)) return '사무실'; if(/그룹/.test(v)) return '그룹자동화'; return '집'; }
+function focusNew(sel){ const el = document.querySelector(sel); if(el){ el.scrollIntoView({block:'center'}); el.focus(); } }
+function note(t){ const n = document.getElementById('note'); n.textContent = t; clearTimeout(note._t); note._t = setTimeout(()=>n.textContent='', 3500); }
+
+// ---------- 계산 ----------
+const affNames = () => S.affiliates.map(a=>a.name || '이름 없는 계열사');
+function roomsOf(sb){ return sb.perAff ? sb.rooms.flatMap(r=>affNames().map(a=>({...r, aff:a}))) : sb.rooms.map(r=>({...r})); }
+const slug = s => String(s||'').trim().replace(/[\s·/.]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').toLowerCase();
+function chName(team, sb, r){ if(r.ch) return '#' + r.ch;   // 실제로 있는 채팅방은 그 이름 그대로
+  return '#' + [team.name.replace(/팀$/,''), r.name, r.aff].filter(Boolean).map(slug).join('-'); }
+function counts(){
+  let teams=0, subs=0, rooms=0; S.depts.forEach(d=>{ teams += d.teams.length; d.teams.forEach(t=>{ subs += t.subs.length; t.subs.forEach(sb=>rooms += roomsOf(sb).length); }); });
+  return {teams, subs, rooms};
+}
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- 그리기 ----------
+function render(){ S.depts.forEach(d=>(d.teams||[]).forEach(t=>{ if(t.cols) setCols(t, t.cols); }));
+  document.getElementById('g-name').value = S.name; document.getElementById('g-vision').value = S.vision;
+  const c = counts();
+  document.getElementById('sum').innerHTML = `<div>계열사<b>${S.affiliates.length}</b></div><div>카페<b>${S.affiliates.length}</b></div><div>홈페이지<b>${S.affiliates.length}</b></div><div>부<b>${S.depts.length}</b></div><div>팀<b>${c.teams}</b></div><div>세부팀<b>${c.subs}</b></div><div>업무지시<b>${c.rooms}</b></div>`;
+  document.getElementById('affs').innerHTML = S.affiliates.map((a,i)=>`<div class="aff">
+      <div class="row"><input class="f t" data-aff="${i}" data-k="name" value="${esc(a.name)}" aria-label="계열사 이름" placeholder="계열사 이름"><button class="x" data-delaff="${i}" type="button" title="계열사 빼기" aria-label="계열사 빼기">✕</button></div>
+      <div class="row"><label for="ac${i}">카페</label><input class="f" id="ac${i}" data-aff="${i}" data-k="cafe" value="${esc(a.cafe)}" placeholder="카페 이름 또는 주소"></div>
+      <div class="row"><label for="ah${i}">홈페이지</label><input class="f" id="ah${i}" data-aff="${i}" data-k="home" value="${esc(a.home)}" placeholder="홈페이지 주소"></div>
+    </div>`).join('') + `<button class="addcard" id="b-addaff" type="button">+ 계열사 추가<br><small>카페 · 홈페이지도 하나씩 늘어요</small></button>`;
+  // 구조도
+  document.getElementById('chart').innerHTML = `<div class="chair"><div><b>${esc(S.name||'그룹')}</b><span>회장${S.vision?' · '+esc(S.vision):''}</span></div></div><div class="stem"></div>
+    <div class="depts">${S.depts.map(d=>`<div class="dept ${d.kind}"><header><span class="lv">부</span><b>${esc(d.name)}</b><small>${d.teams.length}팀</small></header>
+      ${d.teams.map(t=>`<div class="team"><div class="th"><h3><span class="lv">팀</span>${esc(t.name)}</h3>${t.desc?`<div class="d"><b>전체 방향 · 흐름</b>${esc(t.desc)}</div>`:''}</div>
+        <div class="csubs">${rowsOf(t).map(row=>`<div class="srow" style="--sc:${row.length}">${row.map(({sb})=>{ const rs = roomsOf(sb); return `<div class="sub"><div class="n"><span class="lv">세부팀</span>${esc(sb.name)}${sb.perAff?`<span class="tag">계열사마다 × ${S.affiliates.length}</span>`:''}</div>${sb.desc?`<div class="sd">${esc(sb.desc)}</div>`:''}
+          <div class="rooms">${rs.map(r=>`<span class="room"><b>${esc(r.aff ? r.name+' · '+r.aff : r.name)}</b>${r.owner?` <i>· ${esc(r.owner)}</i>`:''}${!r.ch && String(r.name||'').trim() ? '<span class="ab">새 방</span>' : ''}</span>`).join('')}</div></div>`; }).join('')}</div>`).join('')}</div>
+      </div>`).join('')}</div>`).join('')}</div>`;
+  // 고치기
+  document.getElementById('edit').innerHTML = S.depts.map((d,di)=>`<div class="edept ${d.kind}"><header><span class="lv">부</span><input class="f" data-dept="${di}" value="${esc(d.name)}" aria-label="부 이름"><span class="sp"></span><button type="button" data-addteam="${di}">+ 팀</button></header>
+    ${d.teams.map((t,ti)=>`<div class="eteam"><div class="head"><span class="lv">팀</span><input class="f" data-team="${di}.${ti}" data-k="name" value="${esc(t.name)}" aria-label="팀 이름" placeholder="팀 이름"><input class="f" data-team="${di}.${ti}" data-k="desc" value="${esc(t.desc)}" aria-label="팀 전체 방향 · 전체 흐름" placeholder="팀 전체 방향 · 전체 흐름"><span class="ctl"><span class="cols" title="세부팀을 한 줄에 몇 개씩 놓을지">${[1,2,3].map(n=>`<button type="button" class="cb ${tcols(t)===n?'on':''}" data-tcols="${di}.${ti}|${n}" aria-pressed="${tcols(t)===n}">${n}단</button>`).join('')}</span>${mv('team',`${di}.${ti}`)}<button class="x" type="button" data-delteam="${di}.${ti}" title="팀 빼기" aria-label="팀 빼기">✕</button></span></div>
+      <div class="esubs">${rowsOf(t).map(row=>`<div class="srow ${row.length>1?'mc':''}" style="--sc:${row.length}">${row.map(({sb,si})=>`<div class="esub" data-esub="${di}.${ti}.${si}"><div class="head"><span class="lvw"><span class="grip" data-grip="${di}.${ti}.${si}" title="끌어서 다른 세부팀 옆(왼쪽·오른쪽)에 놓으면 한 줄에 2·3개, 위·아래에 놓으면 그 줄 앞·뒤로" aria-label="끌어서 옮기기">⠿</span><span class="lv">세부팀</span></span><input class="f" data-sub="${di}.${ti}.${si}" data-k="name" value="${esc(sb.name)}" aria-label="세부팀 이름" placeholder="세부팀 이름"><input class="f" data-sub="${di}.${ti}.${si}" data-k="desc" value="${esc(sb.desc)}" aria-label="세부팀이 하는 일" placeholder="세부팀이 하는 일"><label class="chk"><input type="checkbox" data-peraff="${di}.${ti}.${si}" ${sb.perAff?'checked':''}> 계열사마다</label><span class="ctl">${mv('sub',`${di}.${ti}.${si}`)}<button class="x" type="button" data-delsub="${di}.${ti}.${si}" title="세부팀 빼기" aria-label="세부팀 빼기">✕</button></span></div>
+        ${sb.rooms.length?'<div class="ehead"><span><span class="lv">업무지시</span> 업무명</span><span>업무설명</span><span>담당</span><span></span></div>':''}
+        ${sb.rooms.map((r,ri)=>`<div class="eroom"><input class="f" data-room="${di}.${ti}.${si}.${ri}" data-k="name" value="${esc(r.name)}" aria-label="업무명" placeholder="업무명"><textarea class="f dsc" rows="1" data-room="${di}.${ti}.${si}.${ri}" data-k="desc" aria-label="업무설명" placeholder="업무설명 (무엇을 · 어떻게) · '기존 지침 그대로 써줘'라고 쓰면 그 방 지침을 불러와요">${esc(r.desc)}</textarea><select class="f" data-room="${di}.${ti}.${si}.${ri}" data-k="owner" aria-label="담당">${OWNERS.map(o=>`<option value="${o}" ${normOwner(r.owner)===o?'selected':''}>${o}</option>`).join('')}</select><span class="ctl">${mv('room',`${di}.${ti}.${si}.${ri}`)}<button class="x" type="button" data-send="${di}.${ti}.${si}.${ri}" title="다른 팀 세부팀으로 보내기" aria-label="다른 팀 세부팀으로 보내기">↪</button><button class="x" type="button" data-delroom="${di}.${ti}.${si}.${ri}" title="업무지시 빼기" aria-label="업무지시 빼기">✕</button></span>
+          <div class="ch" style="grid-column:1/-1">${r.ch ? `<span class="ast ${/요청|불러오는|못 불러/.test(r.autoStatus||'')?'wait':'done'}">${esc(r.autoStatus||'연결됨')}</span>` : (/요청/.test(r.autoStatus||'') ? `<span class="ast wait">${esc(r.autoStatus)}</span>` : '<span class="ast wait" title="슬랙방이 없는 새 업무예요. [사옥에 적용]을 누르면 담당 PC가 슬랙방 개설 · Aside 새 채팅 · 업무설명 지침 연결까지 자동으로 해요">새 방 · 적용 때 자동 세팅</span>')}${revertHtml(r, `${di}.${ti}.${si}.${ri}`)}${roomsOf({...sb, rooms:[r]}).map(x=>esc(chName(t, sb, x))).join(' · ')}</div></div>`).join('')}
+        <div><button type="button" data-addroom="${di}.${ti}.${si}">+ 업무지시</button></div></div>`).join('')}</div>`).join('')}</div>
+      <div><button type="button" data-addsub="${di}.${ti}">+ 세부팀</button></div></div>`).join('')}
+  </div>`).join('');
+}
+function route(){ const ed = location.hash==='#edit'; document.getElementById('v-edit').hidden = !ed; document.getElementById('v-chart').hidden = ed;
+  document.getElementById('t-edit').classList.toggle('on', ed); document.getElementById('t-chart').classList.toggle('on', !ed); }
+
+// ---------- 고치기 (입력은 바로 저장, 구조 바꾸기는 되돌리기 가능) ----------
+const at = p => p.split('.').map(Number);
+// 세부팀 줄: sb.join = true 면 앞 세부팀과 같은 줄 (한 줄 최대 3개)
+// 원래 방: 슬랙 연결된 방을 고치기 전 이름 · 설명 (사옥은 적용 대기 목록의 원래 값도 같이 봄)
+function origOf(rm){
+  const rn = (typeof RENAMES!=='undefined' ? RENAMES : []).find(x=>x.id===rm.id), dc = (typeof DESCS!=='undefined' ? DESCS : []).find(x=>x.id===rm.id);
+  // 링크 버전(사옥 서버 없음)은 이 기능 전에 고친 방도 처음 불러온 열정그룹 원본(ex-data)과 비교
+  const bs = (typeof RENAMES==='undefined' && !rm.orig) ? baseRoom(rm.id) : null;
+  const o = {name: rm.orig ? rm.orig.name : rn ? rn.old : bs ? (bs.name||'') : (rm.name||''), desc: rm.orig ? rm.orig.desc : dc ? (dc.old||'') : bs ? (bs.desc||'') : (rm.desc||'')};
+  return (o.name!==(rm.name||'') || o.desc!==(rm.desc||'')) ? o : null;
+}
+let BASE = null;
+function baseRoom(id){ if(!id) return null; if(!BASE){ BASE = {}; try{ JSON.parse(document.getElementById('ex-data').textContent).depts.forEach(dp=>dp.teams.forEach(t=>t.subs.forEach(sb=>sb.rooms.forEach(r=>{ if(r.id && r.ch) BASE[r.id] = r; })))); }catch(_){} } return BASE[id] || null; }
+function revertHtml(rm, p){ const o = origOf(rm); if(!o) return '';
+  return `<span class="orig">원래 방: <b>${esc(o.name)}</b>${o.desc!==(rm.desc||'') ? ' · 설명도 바뀜' : ''}</span><button type="button" class="rb" data-revert="${p}" title="업무명 · 업무설명을 원래 방 그대로 되돌려요">↺ 원래대로</button>`; }
+function rowsOf(t){ const rows = []; (t.subs||[]).forEach((sb,si)=>{ if(sb.join && rows.length && rows[rows.length-1].length < 3) rows[rows.length-1].push({sb,si}); else rows.push([{sb,si}]); }); return rows; }
+function tcols(t){ const rs = rowsOf(t); if(!rs.length) return 1; const n = rs[0].length; return rs.slice(0,-1).every(r=>r.length===n) && rs[rs.length-1].length<=n ? n : 0; }
+function setCols(t, n){ delete t.cols; (t.subs||[]).forEach((sb,i)=>{ sb.join = i % n !== 0; }); }
+function moveSub(team, from, to, zone, dry){
+  const mvd = team.subs[from], tgt = team.subs[to];
+  const rows = rowsOf(team).map(r=>r.map(o=>o.sb).filter(sb=>sb!==mvd)).filter(r=>r.length);
+  const ri = rows.findIndex(r=>r.includes(tgt)), row = rows[ri];
+  if(zone==='l' || zone==='r'){ if(row.length >= 3) return '한 줄에 3개까지예요'; if(dry) return; row.splice(row.indexOf(tgt) + (zone==='r'?1:0), 0, mvd); }
+  else { if(dry) return; rows.splice(ri + (zone==='b'?1:0), 0, [mvd]); }
+  team.subs = rows.flatMap(r=>r.map((sb,i)=>{ sb.join = i>0; return sb; }));
+}
+let typingSnap = null;
+document.addEventListener('focusin', e=>{ if(e.target.matches('input.f,textarea.f,select.f,#g-name,#g-vision')) typingSnap = JSON.stringify(S); });
+document.addEventListener('change', e=>{ if(typingSnap && e.target.matches('input.f,textarea.f,select.f,#g-name,#g-vision')){ HIST.push(typingSnap); typingSnap = null; } });
+document.addEventListener('input', e=>{
+  const el = e.target, v = el.value, k = el.dataset.k;
+  if(el.id==='g-name') S.name = v; else if(el.id==='g-vision') S.vision = v;
+  else if(el.dataset.aff) S.affiliates[+el.dataset.aff][k] = v;
+  else if(el.dataset.dept) S.depts[+el.dataset.dept].name = v;
+  else if(el.dataset.team){ const [d,t] = at(el.dataset.team); S.depts[d].teams[t][k] = v; }
+  else if(el.dataset.sub){ const [d,t,s] = at(el.dataset.sub); S.depts[d].teams[t].subs[s][k] = v; }
+  else if(el.dataset.room){ const [d,t,s,r] = at(el.dataset.room); const rm = S.depts[d].teams[t].subs[s].rooms[r];
+    if((k==='name' || k==='desc') && rm.ch && !rm.orig) rm.orig = {name: rm.name||'', desc: rm.desc||''};
+    rm[k] = v;
+    if(rm.orig && (rm.name||'')===rm.orig.name && (rm.desc||'')===rm.orig.desc) delete rm.orig; }
+  else return;
+  persist();
+  if(el.dataset.aff && k==='name' || el.id==='g-name'){ const c = counts(); }  // 이름은 그리기 다시 안 함(입력 중 커서 유지)
+});
+document.addEventListener('focusout', e=>{ if(e.target.matches('input.f,textarea.f,#g-name,#g-vision')) setTimeout(()=>{ if(!document.activeElement || !document.activeElement.matches('input.f,textarea.f')) render(); }, 0); });
+document.addEventListener('click', e=>{
+  const b = e.target.closest('button,[data-peraff],[data-auto]'); if(!b) return;
+  const d = b.dataset;
+  if(b.id==='b-addaff') return change(()=>S.affiliates.push({id:uid(), name:`${S.affiliates.length+1}계열사`, cafe:'', home:''}));
+  if(d.delaff!==undefined){ if(S.affiliates.length<=1) return note('계열사는 하나 이상 있어야 해요'); return change(()=>S.affiliates.splice(+d.delaff,1)); }
+  // 새로 만들 때는 빈칸으로 만들고 바로 그 칸에 입력할 수 있게 (미리 채운 글자 없음)
+  if(d.addteam!==undefined){ const x = +d.addteam; TEAM = ''; change(()=>S.depts[x].teams.push({id:uid(), name:'', desc:'', subs:[]})); return focusNew(`[data-team="${x}.${S.depts[x].teams.length-1}"][data-k="name"]`); }
+  if(d.delteam!==undefined){ const [x,t] = at(d.delteam); return change(()=>S.depts[x].teams.splice(t,1)); }
+  if(d.addsub!==undefined){ const [x,t] = at(d.addsub); change(()=>S.depts[x].teams[t].subs.push(sub('', '', false, []))); return focusNew(`[data-sub="${x}.${t}.${S.depts[x].teams[t].subs.length-1}"][data-k="name"]`); }
+  if(d.delsub!==undefined){ const [x,t,s] = at(d.delsub); return change(()=>S.depts[x].teams[t].subs.splice(s,1)); }
+  if(d.addroom!==undefined){ const [x,t,s] = at(d.addroom); change(()=>S.depts[x].teams[t].subs[s].rooms.push(room(''))); return focusNew(`[data-room="${x}.${t}.${s}.${S.depts[x].teams[t].subs[s].rooms.length-1}"][data-k="name"]`); }
+  if(d.mv!==undefined){ const [k,p,dir] = d.mv.split('|'); const a = at(p); const arr = k==='team' ? S.depts[a[0]].teams : k==='sub' ? S.depts[a[0]].teams[a[1]].subs : S.depts[a[0]].teams[a[1]].subs[a[2]].rooms;
+    const i = a[a.length-1], j = i + (+dir); if(j<0 || j>=arr.length) return note(+dir<0 ? '맨 위예요' : '맨 아래예요');
+    const y = scrollY; change(()=>{ [arr[i], arr[j]] = [arr[j], arr[i]]; if(k==='sub'){ const a1 = !!arr[i].join, a2 = !!arr[j].join; arr[i].join = a2; arr[j].join = a1; } }); scrollTo(0, y); return; }
+  if(d.revert!==undefined){ const [x,t,s,r] = at(d.revert); const rm = S.depts[x].teams[t].subs[s].rooms[r]; const o = origOf(rm); if(!o) return;
+    const y = scrollY; change(()=>{ rm.name = o.name; rm.desc = o.desc; delete rm.orig; }); scrollTo(0, y); return note(`원래 방 '${rm.name}'(으)로 되돌렸어요`); }
+  if(d.send!==undefined){ const [x,t,s,r] = at(d.send); const rm = S.depts[x].teams[t].subs[s].rooms[r];
+    const opts = S.depts.map((dp,xi)=>dp.teams.map((tm,ti)=>`<optgroup label="${esc(dp.name)} › ${esc(tm.name||'(이름 없는 팀)')}">${tm.subs.map((sb,si)=>`<option value="${xi}.${ti}.${si}" ${xi===x&&ti===t&&si===s?'disabled':''}>${esc(sb.name||'(이름 없는 세부팀)')}${xi===x&&ti===t&&si===s?' (지금 여기)':''}</option>`).join('')}</optgroup>`).join('')).join('');
+    return dialog(`<b>'${esc(rm.name||'업무지시')}' 어디로 보낼까요?</b><span style="font-size:13px;color:var(--sub)">지금: ${esc(S.depts[x].name)} › ${esc(S.depts[x].teams[t].name)} › ${esc(S.depts[x].teams[t].subs[s].name)}<br>받는 세부팀 맨 아래에 들어가요. 슬랙방 · Aside 연결은 그대로고, 사옥 팀 화면에서 칸만 옮겨져요.</span>
+      <select id="send-to" class="f" aria-label="받을 세부팀" style="font-size:14px;padding:8px">${opts}</select><button type="button" class="pri" id="send-go" data-from="${x}.${t}.${s}.${r}">보내기</button><button type="button" class="ghost" data-close>닫기</button>`); }
+  if(d.delroom!==undefined){ const [x,t,s,r] = at(d.delroom); return change(()=>S.depts[x].teams[t].subs[s].rooms.splice(r,1)); }
+  if(d.auto!==undefined){ const [x,t,s,r] = at(d.auto); const rm = S.depts[x].teams[t].subs[s].rooms[r];
+    change(()=>{ rm.auto = !rm.auto; });
+    // 체크하는 순간: 슬랙방이 아직 없으면 바로 세팅할지 묻고 → 담당 PC Aside가 새 채팅 · 업무설명 지침 · 슬랙 연동
+    if(rm.auto && !rm.ch && !/요청|연결/.test(rm.autoStatus||'')){
+      if(!String(rm.name||'').trim()){ note('업무명을 먼저 적어 주세요'); return; }
+      dialog(`<b>'${esc(rm.name)}' 지금 세팅할까요?</b><span style="font-size:13px;color:var(--sub)">담당(${esc(rm.owner||'집 PC')}) PC의 Aside가 새 채팅을 열고, 업무설명을 지침으로 넣고, 슬랙방을 만들어 연결해요. 끝나면 사옥 ${esc(S.depts[x].teams[t].name)} › ${esc(S.depts[x].teams[t].subs[s].name)} 칸에 바로 붙어요.</span>
+        <button type="button" class="pri" id="ap-one" data-id="${esc(rm.id)}">지금 세팅</button><button type="button" class="ghost" data-close>나중에 (사옥에 적용으로 한꺼번에)</button>`);
+    }
+    return; }
+  if(d.tcols!==undefined){ const [p,n] = d.tcols.split('|'); const [x,t] = at(p); const y = scrollY; change(()=>{ setCols(S.depts[x].teams[t], +n); }); scrollTo(0, y); return; }
+  if(d.peraff!==undefined){ const [x,t,s] = at(d.peraff); return change(()=>{ const sb = S.depts[x].teams[t].subs[s]; sb.perAff = !sb.perAff; }); }
+});
+// 세부팀 끌어 놓기 (마우스 · 터치): 다른 세부팀 왼쪽·오른쪽 = 같은 줄, 위·아래 = 그 줄 앞·뒤 새 줄
+let DRAG = null;
+const clearDz = ()=>document.querySelectorAll('.dz-l,.dz-r,.dz-t,.dz-b').forEach(c=>c.classList.remove('dz-l','dz-r','dz-t','dz-b'));
+document.addEventListener('pointerdown', e=>{
+  const g = e.target.closest('[data-grip]'); if(!g) return;
+  e.preventDefault();
+  const [x,t,s] = at(g.dataset.grip); const card = g.closest('.esub'); const r = card.getBoundingClientRect();
+  const ghost = card.cloneNode(true); ghost.classList.add('ghost'); Object.assign(ghost.style, {width:r.width+'px', left:r.left+'px', top:r.top+'px'}); document.body.appendChild(ghost);
+  card.classList.add('dragging');
+  DRAG = {x, t, s, card, ghost, dx:e.clientX-r.left, dy:e.clientY-r.top, target:null, zone:null};
+});
+document.addEventListener('pointermove', e=>{
+  if(!DRAG) return; e.preventDefault();
+  DRAG.ghost.style.left = (e.clientX-DRAG.dx)+'px'; DRAG.ghost.style.top = (e.clientY-DRAG.dy)+'px';
+  if(e.clientY < 60) scrollBy(0,-14); else if(e.clientY > innerHeight-60) scrollBy(0,14);
+  clearDz(); DRAG.target = null;
+  DRAG.ghost.style.display = 'none'; const el = document.elementFromPoint(e.clientX, e.clientY); DRAG.ghost.style.display = '';
+  const c = el && el.closest('.esub[data-esub]'); if(!c || c===DRAG.card) return;
+  const [x,t,s] = at(c.dataset.esub); if(x!==DRAG.x || t!==DRAG.t) return;
+  const b = c.getBoundingClientRect(), fx = (e.clientX-b.left)/b.width, fy = (e.clientY-b.top)/b.height;
+  const zone = fx < .25 ? 'l' : fx > .75 ? 'r' : fy < .5 ? 't' : 'b';
+  DRAG.target = s; DRAG.zone = zone; c.classList.add('dz-'+zone);
+}, {passive:false});
+function endDrag(){
+  if(!DRAG) return; const D = DRAG; DRAG = null; D.ghost.remove(); D.card.classList.remove('dragging'); clearDz();
+  if(D.target===null) return;
+  const team = S.depts[D.x].teams[D.t];
+  const err = moveSub(team, D.s, D.target, D.zone, true); if(err) return note(err);
+  const y = scrollY; change(()=>moveSub(team, D.s, D.target, D.zone)); scrollTo(0, y);
+}
+document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
+document.getElementById('b-undo').onclick = ()=>{ if(!HIST.length) return note('되돌릴 게 없어요'); S = JSON.parse(HIST.pop()); persist(); render(); note('되돌렸어요'); };
+
+// 새로 시작 (페이지 안에서 확인)
+function dialog(html){ const d = document.getElementById('dlg'); document.getElementById('dlgBox').innerHTML = html; d.hidden = false; }
+document.getElementById('dlg').addEventListener('click', e=>{ if(e.target.id==='dlg' || e.target.dataset.close!==undefined) document.getElementById('dlg').hidden = true; });
+document.getElementById('b-new').onclick = ()=>dialog(`<b>어떤 틀로 시작할까요?</b><span style="font-size:13px;color:var(--sub)">지금 설계는 '되돌리기'로 다시 불러올 수 있어요.</span>
+  <button type="button" class="pri" id="n-base">기본 틀 (계열사 1개 · 카페 1개 · 홈페이지 1개)</button><button type="button" id="n-ex">열정그룹 예시 (실제 운영 중인 업무 · 계열사 4개)</button><button type="button" class="ghost" data-close>닫기</button>`);
+document.getElementById('dlgBox').addEventListener('click', e=>{
+  if(e.target.id==='n-base'){ change(()=>{ S = baseTemplate(); }); document.getElementById('dlg').hidden = true; note('기본 틀로 시작했어요'); }
+  if(e.target.id==='n-ex'){ change(()=>{ S = exampleTemplate(); }); document.getElementById('dlg').hidden = true; note('열정그룹 예시를 불러왔어요'); }
+});
+
+// 글로 복사 (Claude·직원에게 붙여 넣기 좋게)
+function asText(){
+  const L = [`# ${S.name} 사업시스템`, S.vision ? S.vision : '', '', `## 계열사 ${S.affiliates.length}개`];
+  S.affiliates.forEach(a=>L.push(`- ${a.name} · 카페: ${a.cafe||'(미정)'} · 홈페이지: ${a.home||'(미정)'}`));
+  S.depts.forEach(d=>{ L.push('', `## ${d.name}`); d.teams.forEach(t=>{ L.push(`### ${t.name}${t.desc?' — '+t.desc:''}`);
+    t.subs.forEach(sb=>{ L.push(`- ${sb.name}${sb.desc?' ('+sb.desc+')':''}${sb.perAff?' [계열사마다]':''}`); roomsOf(sb).forEach(r=>L.push(`  - 업무지시: ${r.aff ? r.name+' · '+r.aff : r.name}${r.desc?' — '+r.desc:''}${r.owner?' · 담당 '+r.owner:''} (${chName(t,sb,r)})`)); }); }); });
+  const c = counts(); L.push('', `합계: 팀 ${c.teams} · 세부팀 ${c.subs} · 업무지시 ${c.rooms}`);
+  return L.filter((x,i,a)=>!(x==='' && a[i-1]==='')).join('\n');
+}
+document.getElementById('b-copy').onclick = async ()=>{
+  const t = asText();
+  try{ await navigator.clipboard.writeText(t); note('글로 복사했어요 · 카톡이나 Claude에 붙여 넣으세요'); }
+  catch(_){ dialog(`<b>아래 글을 길게 눌러 복사하세요</b><div class="mono" tabindex="0">${esc(t)}</div><button type="button" data-close>닫기</button>`); }
+};
+// 파일로 저장 · 파일 열기
+const DL = {save: async ({filename, data})=>{ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download = filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }};
+document.getElementById('b-save').onclick = async ()=>{
+  if(!DL) return;
+  try{ await DL.save({filename:`${(S.name||'내각').replace(/[\\/:*?"<>|]/g,'')}_사업시스템.json`, data: JSON.stringify({type:'naegak', v:1, data:S}, null, 1)}); note('파일로 저장했어요'); }
+  catch(e){ note(e && e.code==='declined' ? '저장을 취소했어요' : '이 화면에서는 파일 저장이 안 돼요 · 글로 복사를 써 주세요'); }
+};
+document.getElementById('b-open').onclick = ()=>document.getElementById('f-open').click();
+document.getElementById('b-open').onkeydown = e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); document.getElementById('f-open').click(); } };
+document.getElementById('f-open').onchange = async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  try{ const j = JSON.parse(await f.text()); const d = j && j.type==='naegak' ? j.data : j;
+    if(!d || !Array.isArray(d.depts) || !Array.isArray(d.affiliates)) throw 0;
+    change(()=>{ S = d; }); note('파일을 열었어요'); }
+  catch(_){ note('사업시스템 파일이 아니에요'); }
+  e.target.value = '';
+};
+
+document.getElementById('b-apply').onclick = async ()=>{
+  clearTimeout(SAVE_T); await saveNow();
+  const n = S.depts.flatMap(d=>d.teams.flatMap(t=>t.subs.flatMap(sb=>sb.rooms.filter(r=>!r.ch && String(r.name||'').trim() && !/요청|연결/.test(r.autoStatus||''))))).length;
+  const rn = RENAMES.length + DESCS.length;
+  if(!n && !rn) return dialog(`<b>사옥에 적용할 게 없어요</b><span style="font-size:13px;color:var(--sub)">팀 · 칸 · 순서 · 이름은 저장할 때 사옥 팀 화면에 바로 반영돼요. 여기서는 ⚙ 자동화 세팅(새 슬랙방)과, 이미 있는 방의 업무명 · 업무설명 변경(슬랙 · Aside까지)을 적용해요.</span><button type="button" data-close>닫기</button>`);
+  dialog(`<b>사옥에 적용할까요?</b><div class="mono">${n?`⚙ 새로 세팅 ${n}개 — 담당 PC Aside가 슬랙방 개설 · 새 채팅 · 업무설명 지침 연결\n`:''}${RENAMES.map(x=>`✎ 이름 변경 '${esc(x.old)}' → '${esc(x.new)}' — 슬랙 채널 이름 · 사옥 · Aside 채팅 이름 · 지침 기록`).join('\n')}${RENAMES.length&&DESCS.length?'\n':''}${DESCS.map(x=>`📝 업무설명 변경 '${esc(x.name)}' — 그 방 Aside 지침 맨 위 '이 방의 역할'에 반영 (기존 상세 지침은 그대로)`).join('\n')}</div><button type="button" class="pri" id="ap-go">적용</button><button type="button" class="ghost" data-close>닫기</button>`);
+};
+document.getElementById('dlgBox').addEventListener('click', async e=>{ if(e.target.id!=='ap-go' && e.target.id!=='ap-one') return; const one = e.target.id==='ap-one' ? e.target.dataset.id : null; e.target.disabled = true; e.target.textContent = '요청 보내는 중…';
+  try{ clearTimeout(SAVE_T); await saveNow();
+    const j = await (await fetch('/api/business-apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(one?{id:one}:{})})).json(); if(!j.ok) throw new Error(j.error);
+    await load(); render();
+    dialog(`<b>${j.sent.length}개 요청을 보냈어요</b><div class="mono">${j.sent.map(x=>esc(x)).join('\n')||'(없음)'}</div>${j.errors&&j.errors.length?`<div class="mono" style="color:var(--sell)">${j.errors.map(x=>esc(x)).join('\n')}</div>`:''}<span style="font-size:13px;color:var(--sub)">진행 상황은 사옥 운영 › 슬랙 세팅방에서 볼 수 있어요.</span><button type="button" data-close>닫기</button>`); }
+  catch(err){ dialog(`<b>적용 못 했어요</b><span>${esc(err.message)}</span><button type="button" data-close>닫기</button>`); } });
+// 업무지시 → 다른 팀 세부팀으로 보내기
+document.getElementById('dlgBox').addEventListener('click', e=>{ if(e.target.id!=='send-go') return;
+  const sel = document.getElementById('send-to'); if(!sel.value || sel.selectedOptions[0].disabled) return note('받을 세부팀을 골라 주세요');
+  const [x,t,s,r] = at(e.target.dataset.from), [X,T,U] = at(sel.value);
+  const to = S.depts[X].teams[T].subs[U], label = `${S.depts[X].teams[T].name} › ${to.name}`;
+  const y = scrollY; change(()=>{ const [rm] = S.depts[x].teams[t].subs[s].rooms.splice(r,1); to.rooms.push(rm); }); scrollTo(0, y);
+  document.getElementById('dlg').hidden = true; note(`${label}(으)로 보냈어요`); });
+addEventListener('hashchange', route);
+{ const _r = render; render = function(){ _r(); markRenames(); }; }   // 다시 그려도 '이름 바뀜' 표시 유지
+// 팀 탭: 전체 / 팀 하나만 보기 (구조도 · 고치기 둘 다, 이 기기에서 마지막 탭 기억)
+let TEAM = ''; try{ TEAM = localStorage.getItem('naegak.team') || ''; }catch(_){}
+const tkey = t => t.id || (t.id = uid());
+function teamTabs(){
+  const all = S.depts.flatMap(d=>d.teams.map(t=>({d, t, k:tkey(t)})));
+  if(TEAM && !all.some(x=>x.k===TEAM)) TEAM = '';
+  document.getElementById('ttabs').innerHTML = `<button type="button" data-tteam="" class="${TEAM?'':'on'}" aria-pressed="${!TEAM}">전체</button>` + all.map(x=>`<button type="button" data-tteam="${esc(x.k)}" class="${esc(x.d.kind||'')} ${TEAM===x.k?'on':''}" aria-pressed="${TEAM===x.k}">${esc(x.t.name||'(이름 없는 팀)')}</button>`).join('');
+  ['chart','edit'].forEach(id=>{ const root = document.getElementById(id); if(!root) return;
+    [...root.querySelectorAll('.team, .eteam')].forEach((el,i)=>{ el.hidden = !!TEAM && !!all[i] && all[i].k!==TEAM; });
+    root.querySelectorAll('.dept, .edept').forEach(dp=>{ dp.hidden = !!TEAM && ![...dp.querySelectorAll('.team, .eteam')].some(e=>!e.hidden); });
+    const ds = root.querySelector('.depts'); if(ds) ds.classList.toggle('one', !!TEAM);
+    root.querySelectorAll('.chair, .stem').forEach(e=>{ e.hidden = !!TEAM; }); });
+  const on = document.querySelector('#ttabs .on'); if(on) on.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+document.getElementById('ttabs').addEventListener('click', e=>{ const b = e.target.closest('[data-tteam]'); if(!b) return;
+  TEAM = b.dataset.tteam; try{ localStorage.setItem('naegak.team', TEAM); }catch(_){}
+  teamTabs(); const v = document.getElementById(location.hash==='#edit' ? 'v-edit' : 'v-chart');
+  scrollTo(0, v.getBoundingClientRect().top + scrollY - document.querySelector('.top').offsetHeight - 6); });
+{ const _rt = render; render = function(){ _rt(); teamTabs(); }; }
+load().then(()=>{ RENAMES = S._renames || []; DESCS = S._descs || []; render(); route(); applyLabel(); pullMerge(JSON.parse(JSON.stringify(S))); });
+</script>
+
+<script src="그룹이름.js"></script>
+<script src="기기이름칸.js"></script>
+</body></html>

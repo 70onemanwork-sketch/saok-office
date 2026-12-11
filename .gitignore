@@ -1,0 +1,16 @@
+# 깃허브에는 사옥\(exe+화면자료) 과 설치\ 만 올린다. 나머지 전부 제외.
+/*
+!/.gitignore
+!/사옥/
+!/설치/
+# 코드(파이썬 원본)는 exe 안에 숨겼으니 올리지 않는다
+사옥/사옥서버.py
+사옥/허가.py
+사옥/slack_bridge.py
+사옥/collector.py
+사옥/tg_reader.py
+# 고객·비밀·백업·찌꺼기
+사옥/사옥설정.json
+사옥/.saok_clone/
+사옥/백업/
+사옥/**/slack.json

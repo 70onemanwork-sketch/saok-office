@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오피스 설정</title>
+<style>
+:root{--bg:#f6f4f0;--panel:#fff;--line:#e6e1d8;--text:#2c2a26;--sub:#7a746a;--muted:#a59f94;--ops:#c98a2b;--make:#6f63c9;--sell:#2f9a73;--chair:#8a6a4a;--accent:#2b5a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;white-space:nowrap}
+header .sub{color:var(--sub);font-size:13px}
+header .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#msg{font-size:12px;color:var(--sub)}
+#msg.err{color:#b23b2b}#msg.ok{color:#2f9a73}#msg.dirty{color:#c06a17}
+button,a.btn{font:inherit;font-size:13px;border-radius:8px;border:1px solid var(--line);background:#fff;padding:6px 14px;cursor:pointer;color:var(--text);text-decoration:none;white-space:nowrap}
+button.primary{background:var(--text);color:#fff;border-color:var(--text)}
+button.small{font-size:12px;padding:3px 9px}
+button.danger{color:#b23b2b}
+main{max-width:1500px;margin:0 auto;padding:16px 20px;display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{margin:0 0 4px;font-size:16px}
+.card .hint{margin:0 0 12px;color:var(--sub);font-size:12px}
+.stage{position:relative;width:100%;aspect-ratio:1672/941;border-radius:12px;overflow:hidden;border:1px solid var(--line);container-type:inline-size;user-select:none}
+.stage>img{width:100%;height:100%;display:block;pointer-events:none}
+.rbox{position:absolute;border:1.5px dashed rgba(0,0,0,.18);border-radius:8px;pointer-events:none}
+.rbox span{position:absolute;left:.5cqw;top:.5cqw;font-size:clamp(8px,.8cqw,12px);background:rgba(255,255,255,.9);border-radius:999px;padding:.2cqw .7cqw;font-weight:600}
+.sp{position:absolute;height:15.5%;transform:translate(-50%,-100%);cursor:grab;touch-action:none}
+.sp img{height:100%;display:block;pointer-events:none}
+.sp .nm{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:clamp(8px,.68cqw,11px);background:rgba(255,255,255,.92);border-radius:999px;padding:.1cqw .5cqw;white-space:nowrap}
+.sp.sel img{filter:drop-shadow(0 0 5px #f5a623) drop-shadow(0 0 2px #f5a623)}
+.sp.dragging{cursor:grabbing;z-index:10}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+.room{border:1px solid var(--line);border-radius:12px;padding:12px;border-top:4px solid var(--c)}
+.room .rh{display:grid;grid-template-columns:110px 70px 1fr;gap:6px;margin-bottom:8px}
+input,select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#fff;min-width:0;width:100%}
+input:focus,select:focus{outline:2px solid #cfe0f3;border-color:#9bbbe0}
+.st{display:grid;grid-template-columns:44px 1fr 1.3fr auto;gap:6px;align-items:center;padding:5px 0;border-top:1px solid #f1ede6}
+.st.sel{background:#fff8ec;border-radius:8px}
+.face{width:44px;height:44px;border-radius:10px;background:#f3efe8;overflow:hidden;cursor:pointer;border:1px solid var(--line);position:relative}
+.face img{width:100%;transform:scale(2.3);transform-origin:50% 7%;margin-top:3px}
+.face:hover{outline:2px solid #9bbbe0}
+.picker{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:10px;display:grid;grid-template-columns:repeat(8,52px);gap:6px}
+.picker div{height:70px;border-radius:8px;background:#f6f3ee;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;border:2px solid transparent;position:relative;overflow:hidden}
+.picker div img{height:64px}
+.picker div.on{border-color:#f5a623}
+.picker div.used::after{content:"사용 중";position:absolute;top:2px;left:2px;font-size:9px;background:rgba(0,0,0,.55);color:#fff;border-radius:4px;padding:0 3px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-top:1px solid #f1ede6;vertical-align:middle}
+th{color:var(--sub);font-weight:600;font-size:12px;border-top:0}
+td.g{white-space:nowrap;color:var(--sub);font-size:12px}
+td select{max-width:340px}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;background:#eef4fb;color:var(--accent)}
+.tag.manual{background:#fff1df;color:#a35a0c}
+.filters{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.filters select{width:auto}
+@media (max-width:700px){.rooms{grid-template-columns:1fr}.room .rh{grid-template-columns:1fr 1fr}.room .rh input:last-child{grid-column:1/-1}.st{grid-template-columns:44px 1fr auto}.st .role{grid-column:2/-1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>오피스 설정</h1><span class="sub">전체를 보고 바꾼 뒤 저장하세요</span>
+  <div class="right">
+    <span id="msg"></span>
+    <a class="btn" href="index.html">오피스로 돌아가기</a>
+    <button id="reset">되돌리기</button>
+    <button class="primary" id="save">저장</button>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h2>사옥 배치</h2>
+    <p class="hint">캐릭터를 끌어서 자리를 옮기세요. 캐릭터를 누르면 아래 목록에서 그 직원이 표시돼요.</p>
+    <div class="stage" id="stage"><img src="bg_empty.png" alt=""></div>
+  </section>
+  <section class="card">
+    <h2>방과 직원</h2>
+    <p class="hint">방 이름·층·설명, 직원 이름·역할을 바로 고칠 수 있어요. 얼굴을 누르면 캐릭터를 바꿀 수 있어요.</p>
+    <div class="rooms" id="rooms"></div>
+  </section>
+  <section class="card">
+    <h2>텔레그램 주제방 연결</h2>
+    <p class="hint">주제방마다 어느 직원에게 연결할지 고르세요. "자동"은 방 이름 규칙대로 연결돼요. 직접 고른 것은 <span class="tag manual">직접</span>으로 표시돼요.</p>
+    <div class="filters"><select id="fGroup"><option value="">모든 그룹</option></select><select id="fRoom"><option value="">모든 방</option></select></div>
+    <table><thead><tr><th>그룹</th><th>주제방</th><th>연결된 직원</th><th></th></tr></thead><tbody id="topics"></tbody></table>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+const COLORS = {chair:'var(--chair)',ops:'var(--ops)',make:'var(--make)',sell:'var(--sell)'};
+const CHARS = Array.from({length:24},(_,i)=>'c'+String(i+1).padStart(2,'0'));
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let original = JSON.parse(JSON.stringify(window.OFFICE_CONFIG||{rooms:[]}));
+let cfg = JSON.parse(JSON.stringify(original));
+let topicList = [], overrides = {}, origOverrides = {}, rulesAuto = {};
+let selKey = '', dirty = false;
+
+function setMsg(t, cls){ const m=document.getElementById('msg'); m.textContent=t; m.className=cls||''; }
+function markDirty(){ dirty = true; setMsg('저장하지 않은 변경이 있어요', 'dirty'); }
+window.addEventListener('beforeunload', e=>{ if(dirty){ e.preventDefault(); e.returnValue=''; } });
+
+// ---------- 사옥 배치 ----------
+function drawStage(){
+  const st = document.getElementById('stage');
+  st.querySelectorAll('.rbox,.sp').forEach(e=>e.remove());
+  cfg.rooms.forEach(r=>{
+    const b = document.createElement('div'); b.className='rbox';
+    b.style.cssText = `left:${r.box[0]}%;top:${r.box[1]}%;width:${r.box[2]}%;height:${r.box[3]}%`;
+    b.innerHTML = `<span style="color:${COLORS[r.group]}">${esc(r.name)}</span>`; st.appendChild(b);
+    r.staff.forEach(s=>{
+      const key = r.id+'.'+s.id;
+      const el = document.createElement('div'); el.className='sp'+(selKey===key?' sel':''); el.dataset.key=key;
+      el.style.left = s.x+'%'; el.style.top = s.y+'%';
+      el.innerHTML = `<img src="chars/${esc(s.img||'c01')}.png" alt=""><div class="nm">${esc(s.name)}</div>`;
+      el.addEventListener('pointerdown', ev=>startDrag(ev, el, s, key));
+      st.appendChild(el);
+    });
+  });
+}
+function startDrag(ev, el, s, key){
+  ev.preventDefault();
+  const st = document.getElementById('stage').getBoundingClientRect();
+  const ox = ev.clientX, oy = ev.clientY, sx = s.x, sy = s.y; let moved = false;
+  el.setPointerCapture(ev.pointerId); el.classList.add('dragging');
+  const move = e=>{
+    const dx = (e.clientX-ox)/st.width*100, dy = (e.clientY-oy)/st.height*100;
+    if(Math.abs(dx)+Math.abs(dy) > .3) moved = true;
+    s.x = Math.max(2, Math.min(98, Math.round((sx+dx)*10)/10));
+    s.y = Math.max(16, Math.min(99, Math.round((sy+dy)*10)/10));
+    el.style.left = s.x+'%'; el.style.top = s.y+'%';
+  };
+  const up = ()=>{
+    el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.classList.remove('dragging');
+    if(moved) markDirty();
+    selKey = key; drawStage(); drawRooms();
+    const row = document.querySelector(`.st[data-key="${key}"]`); if(row) row.scrollIntoView({block:'nearest', behavior:'smooth'});
+  };
+  el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+}
+
+// ---------- 방과 직원 ----------
+function drawRooms(){
+  const used = {}; cfg.rooms.forEach(r=>r.staff.forEach(s=>{ used[s.img]=(used[s.img]||0)+1; }));
+  document.getElementById('rooms').innerHTML = cfg.rooms.map((r,ri)=>`
+    <div class="room" style="--c:${COLORS[r.group]}">
+      <div class="rh">
+        <input value="${esc(r.name)}" data-r="${ri}" data-f="name" placeholder="방 이름">
+        <input value="${esc(r.floor)}" data-r="${ri}" data-f="floor" placeholder="층">
+        <input value="${esc(r.desc)}" data-r="${ri}" data-f="desc" placeholder="방 설명">
+      </div>
+      ${r.staff.map((s,si)=>`
+        <div class="st${selKey===r.id+'.'+s.id?' sel':''}" data-key="${esc(r.id+'.'+s.id)}">
+          <div class="face" data-pick="${ri}.${si}" title="캐릭터 바꾸기"><img src="chars/${esc(s.img||'c01')}.png" alt=""></div>
+          <input value="${esc(s.name)}" data-r="${ri}" data-s="${si}" data-f="name" placeholder="직원 이름">
+          <input class="role" value="${esc(s.role)}" data-r="${ri}" data-s="${si}" data-f="role" placeholder="역할">
+          <button class="small danger" data-del="${ri}.${si}" title="직원 빼기">빼기</button>
+        </div>`).join('')}
+      <div style="margin-top:8px"><button class="small" data-add="${ri}">+ 직원 추가</button></div>
+    </div>`).join('');
+}
+document.getElementById('rooms').addEventListener('input', e=>{
+  const t = e.target; if(!t.dataset.f) return;
+  const r = cfg.rooms[+t.dataset.r];
+  if(t.dataset.s !== undefined) r.staff[+t.dataset.s][t.dataset.f] = t.value; else r[t.dataset.f] = t.value;
+  markDirty(); drawStage(); fillStaffOptions();
+});
+document.getElementById('rooms').addEventListener('click', e=>{
+  const add = e.target.closest('[data-add]'), del = e.target.closest('[data-del]'), pick = e.target.closest('[data-pick]');
+  if(add){
+    const r = cfg.rooms[+add.dataset.add];
+    const used = new Set(); cfg.rooms.forEach(x=>x.staff.forEach(s=>used.add(s.img)));
+    const free = CHARS.find(c=>!used.has(c)) || 'c01';
+    const xs = r.staff.map(s=>s.x); const x = r.box[0] + r.box[2]/2;
+    r.staff.push({id:'s'+Date.now().toString(36), name:'새 직원', role:'', img:free, x:Math.round(x*10)/10, y:Math.round((r.box[1]+r.box[3]-1)*10)/10});
+    markDirty(); drawAll();
+  }
+  if(del){
+    const [ri,si] = del.dataset.del.split('.').map(Number); const s = cfg.rooms[ri].staff[si];
+    if(confirm(`${s.name} 직원을 뺄까요? (저장해야 반영돼요)`)){ cfg.rooms[ri].staff.splice(si,1); markDirty(); drawAll(); }
+  }
+  if(pick) openPicker(pick);
+});
+function openPicker(anchor){
+  closePicker();
+  const [ri,si] = anchor.dataset.pick.split('.').map(Number); const s = cfg.rooms[ri].staff[si];
+  const used = new Set(); cfg.rooms.forEach(x=>x.staff.forEach(y=>{ if(y!==s) used.add(y.img); }));
+  const p = document.createElement('div'); p.className='picker'; p.id='picker';
+  p.innerHTML = CHARS.map(c=>`<div data-c="${c}" class="${c===s.img?'on':''} ${used.has(c)?'used':''}"><img src="chars/${c}.png" alt="${c}"></div>`).join('');
+  document.body.appendChild(p);
+  const a = anchor.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+  p.style.left = Math.max(8, Math.min(innerWidth-w-8, a.left))+'px';
+  p.style.top = (a.bottom+h+8 < innerHeight ? a.bottom+6 : Math.max(8, a.top-h-6))+'px';
+  p.addEventListener('click', e=>{ const c = e.target.closest('[data-c]'); if(!c) return; s.img = c.dataset.c; markDirty(); closePicker(); drawAll(); });
+  setTimeout(()=>document.addEventListener('click', outside), 0);
+}
+function outside(e){ if(!e.target.closest('#picker')) closePicker(); }
+function closePicker(){ const p=document.getElementById('picker'); if(p) p.remove(); document.removeEventListener('click', outside); }
+
+// ---------- 텔레그램 주제방 연결 ----------
+function staffOptions(){
+  const o = [['__auto','자동 (방 이름 규칙)'],['','오피스에 표시 안 함']];
+  cfg.rooms.forEach(r=>r.staff.forEach(s=>o.push([r.id+'.'+s.id, `${r.name} · ${s.name}`])));
+  return o;
+}
+function staffLabel(key){
+  if(key==='?') return '저장하면 규칙대로 다시 연결돼요';
+  if(!key) return '표시 안 함';
+  const [rid,sid] = key.split('.'); const r = cfg.rooms.find(x=>x.id===rid); const s = r && r.staff.find(x=>x.id===sid);
+  return r && s ? `${r.name} · ${s.name}` : `(없는 직원: ${key})`;
+}
+function fillStaffOptions(){ drawTopics(); }
+function drawTopics(){
+  const fg = document.getElementById('fGroup').value, fr = document.getElementById('fRoom').value;
+  const opts = staffOptions();
+  document.getElementById('topics').innerHTML = topicList.filter(t=>{
+    const key = t.group+'|'+t.title; const cur = key in overrides ? overrides[key] : rulesAuto[key];
+    return (!fg || t.group===fg) && (!fr || (cur||'').split('.')[0]===fr);
+  }).map(t=>{
+    const key = t.group+'|'+t.title; const manual = key in overrides;
+    const val = manual ? (overrides[key]||'') : '__auto';
+    return `<tr><td class="g">${esc(t.group)}<br><span style="color:var(--muted)">${esc(t.pc)}</span></td>
+      <td>${esc(t.title)}</td>
+      <td><select data-k="${esc(key)}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(l)}</option>`).join('')}</select>
+        ${manual?'':`<div style="font-size:11px;color:var(--sub);margin-top:2px">지금: ${esc(staffLabel(rulesAuto[key]))}</div>`}</td>
+      <td>${manual?'<span class="tag manual">직접</span>':'<span class="tag">자동</span>'}</td></tr>`;
+  }).join('') || '<tr><td colspan="4" style="color:var(--sub)">주제방 목록을 불러오지 못했어요. 오피스_열기.bat 으로 열어 주세요.</td></tr>';
+}
+document.getElementById('topics').addEventListener('change', e=>{
+  const k = e.target.dataset.k; if(!k) return;
+  if(e.target.value==='__auto') delete overrides[k]; else overrides[k] = e.target.value || null;
+  markDirty(); drawTopics();
+});
+['fGroup','fRoom'].forEach(id=>document.getElementById(id).addEventListener('change', drawTopics));
+
+async function loadTopics(){
+  try{
+    const tp = await (await fetch('topics.json?ts='+Date.now())).json();
+    overrides = Object.assign({}, tp.overrides||{}); origOverrides = Object.assign({}, overrides);
+    await new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='data.js?ts='+Date.now(); s.onload=ok; s.onerror=no; document.body.appendChild(s); });
+    const D = window.OFFICE_STATE || {};
+    topicList = (D.topics||[]).map(t=>({group:t.groupName, pc:t.pc, title:t.title}));
+    (D.topics||[]).forEach(t=>{ const k=t.groupName+'|'+t.title; rulesAuto[k] = (k in overrides) ? '?' : t.staff; });
+    const gs = [...new Set(topicList.map(t=>t.group))];
+    document.getElementById('fGroup').innerHTML = '<option value="">모든 그룹</option>' + gs.map(g=>`<option>${esc(g)}</option>`).join('');
+    document.getElementById('fRoom').innerHTML = '<option value="">모든 방</option>' + cfg.rooms.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
+  }catch(e){ setMsg('주제방 목록을 못 읽었어요 — 오피스_열기.bat 으로 열어 주세요', 'err'); }
+  drawTopics();
+}
+
+// ---------- 저장 ----------
+document.getElementById('save').onclick = async ()=>{
+  setMsg('저장 중…');
+  try{
+    const res = await fetch('/api/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({config:cfg, overrides})});
+    const j = await res.json();
+    if(!j.ok) throw new Error(j.error||'저장 실패');
+    dirty = false; original = JSON.parse(JSON.stringify(cfg)); origOverrides = Object.assign({}, overrides);
+    setMsg('저장했어요. 오피스 화면을 새로고침하면 반영돼요.', 'ok');
+  }catch(e){
+    setMsg(location.protocol==='file:' ? '파일로 열면 저장할 수 없어요. 오피스_열기.bat 으로 열어 주세요.' : '저장 못 했어요: '+e.message, 'err');
+  }
+};
+document.getElementById('reset').onclick = ()=>{
+  if(dirty && !confirm('저장하지 않은 변경을 모두 되돌릴까요?')) return;
+  cfg = JSON.parse(JSON.stringify(original)); overrides = Object.assign({}, origOverrides); dirty=false; setMsg(''); drawAll();
+};
+function drawAll(){ drawStage(); drawRooms(); drawTopics(); }
+drawStage(); drawRooms(); loadTopics();
+</script>
+<script src="그룹이름.js"></script>
+</body>
+</html>

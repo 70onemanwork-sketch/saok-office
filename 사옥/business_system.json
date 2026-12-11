@@ -1,0 +1,181 @@
+{
+ "name": "그룹",
+ "vision": "",
+ "affiliates": [
+  {
+   "id": "a1",
+   "name": "1계열사",
+   "cafe": "",
+   "home": ""
+  }
+ ],
+ "depts": [
+  {
+   "id": "d1",
+   "kind": "make",
+   "name": "만들기 부",
+   "teams": [
+    {
+     "id": "t1",
+     "tid": "item",
+     "name": "아이템팀",
+     "desc": "",
+     "subs": [
+      {
+       "id": "s0855e6",
+       "name": "아이템",
+       "desc": "",
+       "perAff": false,
+       "rooms": [
+        {
+         "id": "rdcfb28",
+         "name": "아이템",
+         "desc": "",
+         "owner": "집"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "tid": "product",
+     "name": "제품팀",
+     "desc": "",
+     "subs": [
+      {
+       "id": "sbe7003",
+       "name": "제품",
+       "desc": "",
+       "perAff": false,
+       "rooms": [
+        {
+         "id": "rf40a32",
+         "name": "제품",
+         "desc": "",
+         "owner": "집"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "kind": "sell",
+   "name": "팔기 부",
+   "teams": [
+    {
+     "id": "t3",
+     "tid": "store",
+     "name": "매장팀",
+     "desc": "",
+     "subs": [
+      {
+       "id": "sea2847",
+       "name": "매장",
+       "desc": "",
+       "perAff": false,
+       "rooms": [
+        {
+         "id": "r636b61",
+         "name": "매장",
+         "desc": "",
+         "owner": "집"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "t4",
+     "tid": "marketing",
+     "name": "마케팅팀",
+     "desc": "",
+     "subs": [
+      {
+       "id": "scc4844",
+       "name": "마케팅",
+       "desc": "",
+       "perAff": false,
+       "rooms": [
+        {
+         "id": "rc2ceb1",
+         "name": "마케팅",
+         "desc": "",
+         "owner": "집"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "t5",
+     "tid": "sales",
+     "name": "세일즈팀",
+     "desc": "",
+     "subs": [
+      {
+       "id": "s6ab9a8",
+       "name": "카카오톡",
+       "desc": "",
+       "perAff": false,
+       "rooms": [
+        {
+         "id": "r6ceced",
+         "name": "카톡",
+         "desc": "",
+         "owner": "집"
+        }
+       ]
+      },
+      {
+       "id": "sdb06dd",
+       "name": "카카오채널",
+       "desc": "",
+       "perAff": false,
+       "rooms": [
+        {
+         "id": "r0fddcc",
+         "name": "카톡채널",
+         "desc": "",
+         "owner": "집"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "kind": "run",
+   "name": "운영 부",
+   "teams": [
+    {
+     "id": "t6",
+     "tid": "ops",
+     "name": "운영팀",
+     "desc": "",
+     "subs": [
+      {
+       "id": "se3d07b",
+       "name": "운영",
+       "desc": "",
+       "perAff": false,
+       "rooms": [
+        {
+         "id": "rbd8e99",
+         "name": "운영",
+         "desc": "",
+         "owner": "집"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

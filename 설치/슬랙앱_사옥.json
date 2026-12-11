@@ -1,0 +1,40 @@
+{
+  "display_information": {
+    "name": "사옥",
+    "description": "사옥 화면과 슬랙 채팅방을 잇는 연결",
+    "background_color": "#2b2f36"
+  },
+  "oauth_config": {
+    "scopes": {
+      "user": [
+        "channels:history",
+        "channels:read",
+        "channels:write",
+        "channels:write.invites",
+        "groups:history",
+        "groups:read",
+        "groups:write",
+        "groups:write.invites",
+        "chat:write",
+        "files:read",
+        "files:write",
+        "reactions:read",
+        "users:read"
+      ]
+    }
+  },
+  "settings": {
+    "event_subscriptions": {
+      "user_events": [
+        "message.channels",
+        "message.groups"
+      ]
+    },
+    "interactivity": {
+      "is_enabled": false
+    },
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": true,
+    "token_rotation_enabled": false
+  }
+}
