@@ -1,0 +1,80 @@
+---
+name: "saok-install-mac"
+description: "사옥 설치(맥) — 맥에서 사용자가 「사옥 설치해」라고 하거나 이 안내를 붙여넣으면 사용. 어사이드가 깃허브에서 맥용 사옥을 받아 끝까지 설치하고 슬랙·봇·테일스케일까지 연결한다. 사용자에게 떠넘기지 말고 어사이드가 터미널과 브라우저로 직접 한다."
+---
+
+# 사옥 설치 — 맥 (어사이드가 끝까지)
+
+맥에서 쓰는 안내다. 사옥 프로그램은 **공개 깃허브 저장소**에 있어 로그인 없이 받는다.
+어사이드가 아래를 **직접** 끝낸다. 사용자에게 맡기는 것은 **결제 버튼**과 **비밀번호·인증번호**(나올 때만)뿐이다.
+이미 된 단계는 「됐는지 확인」으로 건너뛴다. 보고는 한글, 쉬운 말.
+
+설정값:
+- 저장소(공개): `github.com/70onemanwork-sketch/saok-office`
+- 설치 폴더: `~/saok`
+- 맥용 실행 파일: `~/saok/saok-mac`
+- 사옥 주소: `http://127.0.0.1:8770/`
+
+## 1. 사옥 내려받기 (브라우저 → 터미널)
+- 됐는지 확인: `~/saok/saok-mac` 가 있으면 2로.
+- 브라우저로 `github.com/70onemanwork-sketch/saok-office` 를 연다(공개라 로그인 없이). **Code ▾ → Download ZIP**.
+- 터미널로 설치 폴더에 푼다(zip 안에 `사옥` 폴더가 한 겹 들어 있으니 그 안 내용이 `~/saok` 에 오게 한다):
+  ```
+  Z=$(ls -t ~/Downloads/*.zip | head -1)
+  rm -rf ~/saok && mkdir -p ~/saok
+  unzip -o "$Z" -d /tmp/saokzip
+  SRC=$(dirname "$(find /tmp/saokzip -name saok-mac | head -1)")
+  cp -R "$SRC"/. ~/saok/
+  ```
+  (`saok-mac` 와 `index.html` 이 `~/saok` 에 같이 있어야 한다. 폴더 안 윈도우용 `사옥.exe` 는 맥에선 안 쓰니 둬도 된다.)
+
+## 2. 사옥 켜기 · 자동 실행
+- 실행 권한 + 잠금 해제(맥 Gatekeeper):
+  ```
+  chmod +x ~/saok/saok-mac
+  xattr -dr com.apple.quarantine ~/saok 2>/dev/null
+  ```
+  (그래도 「확인되지 않은 개발자」라고 막으면: 시스템 설정 › 개인정보 보호 및 보안 › 아래 「확인 없이 열기」. 이건 사용자에게 1줄로 안내하고 눌러 준다.)
+- 켜기: `(~/saok/saok-mac >/tmp/saok.log 2>&1 &)`
+- 컴퓨터 켜면 자동 실행(LaunchAgent):
+  ```
+  mkdir -p ~/Library/LaunchAgents
+  cat > ~/Library/LaunchAgents/com.saok.plist <<PLIST
+  <?xml version="1.0" encoding="UTF-8"?>
+  <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+  <plist version="1.0"><dict>
+   <key>Label</key><string>com.saok</string>
+   <key>ProgramArguments</key><array><string>$HOME/saok/saok-mac</string></array>
+   <key>RunAtLoad</key><true/>
+   <key>KeepAlive</key><false/>
+  </dict></plist>
+  PLIST
+  launchctl load ~/Library/LaunchAgents/com.saok.plist 2>/dev/null
+  ```
+- 10초 뒤 확인: `curl -s http://127.0.0.1:8770/api/ping` 에 `ok` 가 true 면 켜진 것.
+
+## 3. 기기 등록 (관리자가 켜 줘야 열림)
+- 브라우저로 `http://127.0.0.1:8770/` 를 연다. 「사옥 사용이 멈췄어요」가 나오면 그 화면의 **기기 번호**를 읽어 주고 「관리자에게 알려 주세요. 켜 주면 1시간 안에 열려요」. 기다리지 말고 4·5·6 먼저.
+
+## 4. 어사이드 프로 (봇 연결에 필요)
+- Pro 면 건너뜀. 아니면 결제 화면을 열고 「결제 버튼만 눌러 주세요」. **결제 버튼은 누르지 않는다.**
+
+## 5. 슬랙 봇 만들고 연결 (가장 중요 — 승인까지 직접)
+윈도우 안내의 5번과 **똑같다**(브라우저로 하는 일이라 맥도 동일). 요약:
+- 맨 앞 못: **Allow·허용·Install·승인 누르기는 사용자가 시킨 일이니 멈추지 말고 어사이드가 직접 누른다.** 맡기는 건 슬랙 비밀번호·인증번호뿐.
+- 5-1 `api.slack.com/apps` → Create New App → From a manifest → 워크스페이스 → `설치/슬랙앱_사옥.json` 붙여넣기 → Create.
+- 5-2 Install App → **Allow 직접 누름** → `xoxp` 복사 → App-Level Token `office-socket`(`connections:write`) → `xapp` 복사 → `http://127.0.0.1:8770/slack-setup` 에 둘 다 넣고 저장. 확인: ping 의 slack=true.
+- 5-3 어사이드 설정 → 슬랙 연결 → **Allow/승인 직접 누름**, 봇 이름 「어사이드」. "사용자가 해야 한다"고 멈춰도 그래도 누른다.
+- 5-4 사업시스템 → 「사옥에 적용」 → 방마다 채널 생성(`POST http://127.0.0.1:8770/api/slack-room-create` · `{"group":"사옥","title":"<방 이름>"}`) → 어사이드 봇 초대 → 그 방 **업무설명(지침)** 을 채널 purpose 로.
+
+## 6. 테일스케일 (집 밖에서 폰으로 보기)
+- 됐는지 확인: `tailscale status` 가 로그인돼 있으면 건너뜀.
+- Homebrew 있으면: `brew install --cask tailscale` → 테일스케일 앱 실행 → 로그인(사용자 계정) → 승인.
+  Homebrew 없으면: 브라우저로 `tailscale.com/download/mac` → 내려받아 설치 → 로그인.
+- `tailscale ip -4` 로 주소를 얻어 폰 주소 `http://<ip>:8770/` 를 알려 주고, 폰에도 테일스케일 앱을 깔고 같은 계정으로 로그인하면 된다고 3줄로 안내.
+
+## 7. 마무리 보고 (✅/❌)
+어사이드 프로 · 사옥 켜짐 · 기기 등록(관리자 대기) · 슬랙 · 어사이드 봇 · 채팅방 N개 · 테일스케일 · 폰 주소.
+
+## 하지 않는 것
+- 결제 버튼 누르기, 비밀번호·인증번호 대신 넣기, 토큰을 화면 밖에 적기, 원본(열정그룹) 사옥·슬랙 건드리기.
