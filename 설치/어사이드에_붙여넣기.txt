@@ -3,3 +3,5 @@ github.com/70onemanwork-sketch/saok-office 를 열어서 Code ▾ → Download Z
 그 안의 설치/어사이드지침/saok-install/SKILL.md 를 처음부터 끝까지 그대로 따라서
 깃허브에서 받아 설치하고 슬랙·봇·테일스케일까지 네가 끝내 줘.
 결제 버튼이랑 비밀번호·인증번호만 나한테 맡기고, 나머지는 네가 직접 해.
+
+허용·Allow·승인은 전부 네가 직접 눌러. 비밀번호·인증번호랑 결제 버튼만 나한테 맡기고.

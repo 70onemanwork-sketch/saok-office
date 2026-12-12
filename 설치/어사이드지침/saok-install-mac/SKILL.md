@@ -9,6 +9,10 @@ description: "사옥 설치(맥) — 맥에서 사용자가 「사옥 설치해�
 어사이드가 아래를 **직접** 끝낸다. 사용자에게 맡기는 것은 **결제 버튼**과 **비밀번호·인증번호**(나올 때만)뿐이다.
 이미 된 단계는 「됐는지 확인」으로 건너뛴다. 보고는 한글, 쉬운 말.
 
+> ## ⬛ 맨 먼저 — 「허용·Allow·승인」은 전부 어사이드가 직접 누른다
+> 설치·슬랙·봇·테일스케일 어디서든 **「허용」「Allow」「Install」「승인」「동의」「열기」「Authorize」** 같은 버튼이 나오면, 이건 **사용자가 시킨 설치 작업**이다. **멈추지 말고 어사이드가 바로 누른다.** "이건 사용자가 눌러야 한다"며 멈추거나 사용자에게 떠넘기지 않는다.
+> 사용자에게 맡기는 것은 오직 두 가지뿐: **① 비밀번호·2단계 인증(OTP) 숫자 입력, ② 결제(구매) 버튼.** 그 밖의 모든 버튼·동의·승인은 어사이드가 직접 누른다.
+
 설정값:
 - 저장소(공개): `github.com/70onemanwork-sketch/saok-office`
 - 설치 폴더: `~/saok`
@@ -22,7 +26,8 @@ description: "사옥 설치(맥) — 맥에서 사용자가 「사옥 설치해�
   ```
   Z=$(ls -t ~/Downloads/*.zip | head -1)
   rm -rf ~/saok && mkdir -p ~/saok
-  unzip -o "$Z" -d /tmp/saokzip
+  rm -rf /tmp/saokzip && mkdir -p /tmp/saokzip
+  ditto -x -k "$Z" /tmp/saokzip      # 맥 기본 unzip 은 한글 폴더(사옥/설치)에서 "Illegal byte sequence" 로 깨짐 → ditto 로 푼다
   SRC=$(dirname "$(find /tmp/saokzip -name saok-mac | head -1)")
   cp -R "$SRC"/. ~/saok/
   ```
@@ -51,6 +56,17 @@ description: "사옥 설치(맥) — 맥에서 사용자가 「사옥 설치해�
   PLIST
   launchctl load ~/Library/LaunchAgents/com.saok.plist 2>/dev/null
   ```
+- 어사이드 터미널이 샌드박스라 사옥을 **직접 못 켤 수 있다**(launchctl load → Input/output error, 직접 실행 → semctl Operation not permitted, Terminal 열기도 막힘). 그럴 때는 더블클릭용 실행 파일을 만들어 **사용자가 한 번만 더블클릭**하게 한다:
+  ```
+  cat > ~/saok/start-saok.command <<'CMD'
+  #!/bin/bash
+  cd "$(dirname "$0")"
+  ./saok-mac >/tmp/saok.log 2>&1 &
+  CMD
+  chmod +x ~/saok/start-saok.command
+  open ~/saok        # 그리고 「start-saok.command 를 한 번만 더블클릭해 주세요」 라고 1줄 안내
+  ```
+  (더블클릭은 사옥을 켜는 것뿐이다. 한 번 켜 두면 자동 실행 LaunchAgent 가 다음부터 알아서 켠다. 처음 열 때 「확인되지 않은 개발자」가 막으면 위 2단 Gatekeeper 안내대로.)
 - 10초 뒤 확인: `curl -s http://127.0.0.1:8770/api/ping` 에 `ok` 가 true 면 켜진 것.
 
 ## 3. 기기 등록 (관리자가 켜 줘야 열림)
