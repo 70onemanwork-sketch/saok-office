@@ -56,7 +56,7 @@ description: "사옥 설치(맥) — 맥에서 사용자가 「사옥 설치해�
   PLIST
   launchctl load ~/Library/LaunchAgents/com.saok.plist 2>/dev/null
   ```
-- 어사이드 터미널이 샌드박스라 사옥을 **직접 못 켤 수 있다**(launchctl load → Input/output error, 직접 실행 → semctl Operation not permitted, Terminal 열기도 막힘). 그럴 때는 더블클릭용 실행 파일을 만들어 **사용자가 한 번만 더블클릭**하게 한다:
+- 사옥은 **일반 앱으로 떠야** 켜진다. 어사이드 샌드박스 안에서 **직접 실행하면 semctl 오류로 죽고**, `launchctl load` 도 Input/output error 로 막힌다. 그래서 더블클릭용 파일을 만든 뒤 **`open` 으로 맥(LaunchServices)에 넘겨 샌드박스 밖에서 켠다** — 이건 어사이드가 직접 한다:
   ```
   cat > ~/saok/start-saok.command <<'CMD'
   #!/bin/bash
@@ -64,9 +64,10 @@ description: "사옥 설치(맥) — 맥에서 사용자가 「사옥 설치해�
   ./saok-mac >/tmp/saok.log 2>&1 &
   CMD
   chmod +x ~/saok/start-saok.command
-  open ~/saok        # 그리고 「start-saok.command 를 한 번만 더블클릭해 주세요」 라고 1줄 안내
+  open ~/saok/start-saok.command     # 맥에 열어달라고 넘김 → 샌드박스 밖에서 켜짐
   ```
-  (더블클릭은 사옥을 켜는 것뿐이다. 한 번 켜 두면 자동 실행 LaunchAgent 가 다음부터 알아서 켠다. 처음 열 때 「확인되지 않은 개발자」가 막으면 위 2단 Gatekeeper 안내대로.)
+  - 「확인되지 않은 개발자」로 막히면: 시스템 설정 › 개인정보 보호 및 보안 맨 아래 **「확인 없이 열기」** 를 **어사이드가 직접 눌러** 통과시키고 다시 `open`.
+  - `open`·launchctl 까지 맥이 전부 막아 끝내 안 켜질 때**만**, 사용자에게 **「start-saok.command 를 한 번만 더블클릭해 주세요」** 라고 1줄 부탁한다(또는 맥 재시작 → 자동 실행). 한 번 켜 두면 LaunchAgent 가 다음부터 알아서 켠다.
 - 10초 뒤 확인: `curl -s http://127.0.0.1:8770/api/ping` 에 `ok` 가 true 면 켜진 것.
 
 ## 3. 기기 등록 (관리자가 켜 줘야 열림)
