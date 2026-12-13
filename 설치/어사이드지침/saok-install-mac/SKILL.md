@@ -86,7 +86,7 @@ description: "사옥 설치(맥) — 맥에서 사용자가 「사옥 설치해�
 - 5-1 `api.slack.com/apps` → Create New App → From a manifest → 워크스페이스 → `설치/슬랙앱_사옥.json` 붙여넣기 → Create.
 - 5-2 Install App → **Allow 직접 누름** → `xoxp` 복사 → App-Level Token `office-socket`(`connections:write`) → `xapp` 복사 → `http://127.0.0.1:8770/slack-setup` 에 둘 다 넣고 저장. 확인: ping 의 slack=true.
 - 5-3 어사이드 설정 → 슬랙 연결 → **Allow/승인 직접 누름**, 봇 이름 「어사이드」. "사용자가 해야 한다"고 멈춰도 그래도 누른다.
-- 5-4 사업시스템 → 「사옥에 적용」 → 방마다 채널 생성(`POST http://127.0.0.1:8770/api/slack-room-create` · `{"group":"사옥","title":"<방 이름>"}`) → 어사이드 봇 초대 → 그 방 **업무설명(지침)** 을 채널 purpose 로.
+- 5-4 사업시스템 → 「사옥에 적용」 → 방마다 채널 생성(`POST http://127.0.0.1:8770/api/slack-room-create` · `{"group":"집자동화","title":"<방 이름>"}`) → 어사이드 봇 초대 → 그 방 **업무설명(지침)** 을 채널 purpose 로.
 
 ## 6. 테일스케일 (집 밖에서 폰으로 보기)
 - 됐는지 확인: `tailscale status` 가 로그인돼 있으면 건너뜀.
